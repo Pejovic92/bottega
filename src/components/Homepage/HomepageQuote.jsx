@@ -5,9 +5,9 @@ import useInView from "../../hooks/useInView";
 // A call to ask for a quote, after the process steps: a heading, one sentence and a button,
 // centred on a full-width band in the hero's darker green (#BDC1AF), the same on phones and
 // desktop (the heading just gets smaller and wraps). It is the page's main call to action, so the
-// button is filled dark brown (white on #5E3D25 is 9.7:1), unlike the outline buttons elsewhere.
-// Text on the green: 8.1:1, the sentence at 80% 5.2:1. The block fades in and rises once, as the
-// statement band does; with reduced motion it is simply there.
+// button is filled dark brown like the hero's main button (white on #5E3D25 is 9.7:1).
+// Text on the green: 8.1:1, the sentence at 80% 5.2:1. The block fades in and rises once, when it
+// has scrolled a bit into view; with reduced motion it is simply there.
 // The button opens the quote questionnaire (QuoteDialog, rendered in App).
 const HomepageQuote = ({ onRequestQuote }) => {
   const contentRef = useRef(null);
