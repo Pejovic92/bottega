@@ -3,7 +3,7 @@ import Navbar from "./components/Navbar/Navbar";
 import HomepageMain from "./components/Homepage/HomepageMain";
 import HomepageBackgroundVideo from "./components/Homepage/HomepageBackgroundVideo";
 import HomepageStatement from "./components/Homepage/HomepageStatement";
-import HomepageCTA from "./components/Homepage/HomepageCTA";
+import HomepageWhyCustom from "./components/Homepage/HomepageWhyCustom";
 import AboutPageFirstSection from "./components/About/AboutPageFirstSection";
 import AboutPageSecondSection from "./components/About/AboutPageSecondSection";
 import AboutPageFourthSection from "./components/About/AboutPageFourthSection";
@@ -33,14 +33,14 @@ const App = () => {
         <HomepageBackgroundVideo />
       </div>
       <HomepageStatement />
-      <HomepageCTA />
+      <HomepageWhyCustom />
+      <HomepageProducts />
       <AboutPageFirstSection />
       <AboutPageSecondSection />
       <AboutPageFourthSection />
       {/* Hidden for now ("Segmentne izrade").
       <AboutPageThirdSection />
       */}
-      <HomepageProducts />
       <HomepageProcess />
       <HomepageQuote onRequestQuote={openQuote} />
       <Footer />

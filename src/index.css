@@ -39,11 +39,12 @@
   animation-fill-mode: backwards;
 }
 
-/* Hero heading: each word slides in from the left (the delays are set in HomepageMain) */
+/* Slides in from the left: the hero heading's words (the delays are set in HomepageMain), and the
+   reasons in HomepageWhyCustom, which come from closer (they set --slide-from) */
 @keyframes slide-in-left {
   from {
     opacity: 0;
-    transform: translateX(-10rem);
+    transform: translateX(var(--slide-from, -10rem));
   }
 }
 
@@ -52,6 +53,27 @@
   from {
     opacity: 0;
     transform: translateY(1.5rem);
+  }
+}
+
+/* The contact line above the hero heading (HomepageTicker) travels from just past the left edge
+   of its box to just past the right one. Two layers run these together, with the same timing: the
+   outer one moves by the box's width (100% of itself), the inner one by the line's own width. */
+@keyframes ticker-box {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(100%);
+  }
+}
+
+@keyframes ticker-line {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(0);
   }
 }
 

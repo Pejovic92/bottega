@@ -1,19 +1,21 @@
 import { Fragment, useRef } from "react";
 import PropTypes from "prop-types";
 import useInView from "../../hooks/useInView";
-import { locations } from "../../data/contact";
+import HomepageTicker from "./HomepageTicker";
 
 const words = ["Ideja", "Dizajn", "Izrada"];
 
-// The hero text: a small brown line with what Bottega makes and where, the three keywords as the
-// big heading, one sentence, a button and a link. The filled button, "Zakažite merenje", is the
-// one main action and opens the quote questionnaire. "Pogledajte šta izrađujemo" is a plain
-// underlined link with an arrow, leading down to the products section, whose heading is "Šta
-// izrađujemo".
+// The hero text: a line with the contacts (email, phone, Instagram) gliding across right above
+// the heading (HomepageTicker), the three keywords as the big heading, one sentence, a button and
+// a link. The filled button, "Zakažite merenje", is the one main action and opens the quote
+// questionnaire. "Pogledajte šta izrađujemo" is a plain underlined link with an arrow, leading
+// down to the products section, whose heading is "Šta izrađujemo".
+// (A small brown line with "Nameštaj po meri" and the places used to sit on top; the places are
+// still in the footer and the quote questionnaire.)
 // Phones and tablets: centred above the wardrobe, the link under the button on phones. Desktop: on
-// the left, next to the wardrobe. The heading and the brown line don't wrap there, and everything
-// else wraps within their width, so the text stays clear of the wardrobe; on large screens it moves
-// right, toward the middle, but only as far as that leaves room.
+// the left, next to the wardrobe. The heading doesn't wrap there, and everything else wraps within
+// its width, so the text stays clear of the wardrobe; on large screens it moves right, toward the
+// middle, but only as far as that leaves room.
 // The sentence is narrower than the heading, with lines of about equal length, and on desktop it
 // has a little more room around it, so the button and the link read as a group of their own.
 // The heading is Fraunces at its regular weight, with the full stops in the brown accent.
@@ -21,7 +23,7 @@ const words = ["Ideja", "Dizajn", "Izrada"];
 // white on the brown button 9.7:1.
 // The heading's words slide in from the left one after another, and again every time they scroll
 // back into view; visitors who prefer reduced motion see them in place right away. The rest stays
-// still.
+// still, apart from the contact line.
 const HomepageMain = ({ onRequestQuote }) => {
   const headingRef = useRef(null);
   const inView = useInView(headingRef);
@@ -29,44 +31,30 @@ const HomepageMain = ({ onRequestQuote }) => {
   return (
     <section className="flex flex-1 items-center justify-center px-4 pb-10 pt-10 sm:px-8 sm:pt-16 lg:pointer-events-none lg:justify-start lg:px-16 lg:py-6 xl:pl-[10%]">
       <div className="flex max-w-xl flex-col items-center text-center font-ledger lg:pointer-events-auto lg:w-min lg:max-w-none lg:items-start lg:text-left">
-        {/* On phones the places go on a line of their own. The dots are only for the eye. */}
-        <p className="text-[12px] uppercase tracking-[0.15em] text-[#5E3D25] sm:text-[13px] lg:whitespace-nowrap">
-          Nameštaj po meri{" "}
-          <span aria-hidden="true" className="max-sm:hidden">
-            ·
-          </span>
-          <br className="sm:hidden" />{" "}
-          {locations.map((place, index) => (
-            <Fragment key={place}>
-              {index > 0 && (
-                <>
-                  {" "}
-                  <span aria-hidden="true">·</span>{" "}
-                </>
-              )}
-              {place}
-            </Fragment>
-          ))}
-        </p>
-
-        <h1
-          ref={headingRef}
-          className="mt-4 text-balance font-fraunces text-[34px] leading-[1.05] sm:text-[48px] lg:whitespace-nowrap lg:text-[52px] xl:text-[64px] 2xl:text-[72px]"
-        >
-          {words.map((word, index) => (
-            <Fragment key={word}>
-              {index > 0 && " "}
-              <span
-                // Out of view the words wait hidden, so they don't flash in place before replaying.
-                className={`inline-block ${inView ? "motion-safe:animate-[slide-in-left_1s_cubic-bezier(0.22,1,0.36,1)_both]" : "motion-safe:opacity-0"}`}
-                style={{ animationDelay: `${200 + index * 350}ms` }}
-              >
-                {word}
-                <span className="text-[#5E3D25]">.</span>
-              </span>
-            </Fragment>
-          ))}
-        </h1>
+        {/* The contact line and the heading share a block that is as wide as the heading (a
+            column item here takes the width of its content, and the line doesn't count toward
+            it), so the line travels across exactly the heading's width. */}
+        <div>
+          <HomepageTicker />
+          <h1
+            ref={headingRef}
+            className="mt-1 text-balance font-fraunces text-[34px] leading-[1.05] sm:text-[48px] lg:whitespace-nowrap lg:text-[52px] xl:text-[64px] 2xl:text-[72px]"
+          >
+            {words.map((word, index) => (
+              <Fragment key={word}>
+                {index > 0 && " "}
+                <span
+                  // Out of view the words wait hidden, so they don't flash in place before replaying.
+                  className={`inline-block ${inView ? "motion-safe:animate-[slide-in-left_1s_cubic-bezier(0.22,1,0.36,1)_both]" : "motion-safe:opacity-0"}`}
+                  style={{ animationDelay: `${200 + index * 350}ms` }}
+                >
+                  {word}
+                  <span className="text-[#5E3D25]">.</span>
+                </span>
+              </Fragment>
+            ))}
+          </h1>
+        </div>
 
         {/* Non-breaking spaces keep "TV komode", "drugi nameštaj" and "po meri" on one line. The
             widths are in em, so a line holds as many letters at every text size; on desktop, 26em
