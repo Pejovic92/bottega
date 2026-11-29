@@ -4,7 +4,7 @@ import photo1920 from "../../assets/wardrobeAboutImage-1920.jpg";
 import photo2400 from "../../assets/wardrobeAboutImage.jpeg";
 
 // Shortened from eleven paragraphs to an intro and three points, keeping what the old text said
-// that the hero doesn't already cover (the steps from measuring to installation live there).
+// that the process section doesn't already cover (it has the steps from measuring to installation).
 const points = [
   {
     title: "Sve počinje razgovorom",

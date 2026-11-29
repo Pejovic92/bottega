@@ -39,11 +39,12 @@
   animation-fill-mode: backwards;
 }
 
-/* Hero heading: each word slides in from the left (the delays are set in HomepageMain) */
+/* Slides in from the left: the hero heading's words (the delays are set in HomepageMain), and the
+   reasons in HomepageWhyCustom, which come from closer (they set --slide-from) */
 @keyframes slide-in-left {
   from {
     opacity: 0;
-    transform: translateX(-10rem);
+    transform: translateX(var(--slide-from, -10rem));
   }
 }
 
