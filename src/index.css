@@ -56,6 +56,27 @@
   }
 }
 
+/* The contact line above the hero heading (HomepageTicker) travels from just past the left edge
+   of its box to just past the right one. Two layers run these together, with the same timing: the
+   outer one moves by the box's width (100% of itself), the inner one by the line's own width. */
+@keyframes ticker-box {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(100%);
+  }
+}
+
+@keyframes ticker-line {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(0);
+  }
+}
+
 /* Flip card container */
 .flip-card-container {
   @apply w-[300px] h-[500px] mx-auto my-10;
