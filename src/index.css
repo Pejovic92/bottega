@@ -5,6 +5,16 @@
 @tailwind components;
 @tailwind utilities;
 
+@layer base {
+  /* The page always keeps the room for its scrollbar (where the system shows one, as with a mouse
+     on a Mac). The quote questionnaire and the opened product card stop the page from scrolling
+     while they are open, which would otherwise take the scrollbar away and shift the whole page
+     sideways, and shift it back on closing. */
+  html {
+    scrollbar-gutter: stable;
+  }
+}
+
 @layer components {
   /* The page's content width: side margins of 16px on phones, 32px on tablets and 64px on
      desktop, and centred once the window is wider than 1440px. The navbar uses it too. Section
