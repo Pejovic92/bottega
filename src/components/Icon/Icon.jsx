@@ -1,7 +1,9 @@
 import PropTypes from "prop-types";
 
 // Simple line icons (24×24, 1.5 stroke), drawn here so no icon library is needed. The footer's
-// contact details use them, and the hero's Instagram line uses the Instagram one.
+// contact details and the hero's contact line use the first three; "turn" (an arrow going round
+// clockwise) is on the product cards that turn over, mirrored for turning back; "close" (an X)
+// closes the product card that opens in the middle of the screen.
 const icons = {
   mail: (
     <>
@@ -19,6 +21,13 @@ const icons = {
       <circle cx="17.25" cy="6.75" r="0.75" fill="currentColor" stroke="none" />
     </>
   ),
+  turn: (
+    <>
+      <path d="M19.5 12a7.5 7.5 0 1 1-2.2-5.3L19.5 8" />
+      <path d="M19.5 4.5V8H16" />
+    </>
+  ),
+  close: <path d="M6 6l12 12M18 6 6 18" />,
 };
 
 // 20px in the brown accent, unless `className` sets another size and colour.

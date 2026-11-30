@@ -1,34 +1,109 @@
-import { useRef } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { createPortal, flushSync } from "react-dom";
 import PropTypes from "prop-types";
 import useInView from "../../hooks/useInView";
 import { products } from "../../data/products";
+import Icon from "../Icon/Icon";
+import { CardFront, MORE_LINK_CLASSES } from "./ProductCardFront";
+import ProductSpotlight, { BIG_PHOTO_SIZES, SMALL_PHOTO_SIZES } from "./ProductSpotlight";
 
-// One card: the photo on top, then the name and a sentence. It fades in and rises once when it
-// scrolls into view, a little after the cards to its left on the same row.
-const ProductCard = ({ title, text, image, alt, delay }) => {
+// Starts loading the photos on a card's back as soon as the card is pointed at or focused, so
+// they are there by the time it has turned.
+const preloadGallery = (gallery) =>
+  gallery.forEach((photo, index) => {
+    const img = new Image();
+    img.sizes = index === 0 ? BIG_PHOTO_SIZES : SMALL_PHOTO_SIZES;
+    img.srcset = photo.srcSet;
+    img.src = photo.src;
+  });
+
+// One card: the photo on top, then the name and a sentence (CardFront, with the ruler that draws
+// itself on hover). It fades in and rises once when it scrolls into view, a little after the cards
+// to its left on the same row.
+// The whole front is one button ("Saznajte više"): it opens the card in the middle of the screen
+// (ProductSpotlight), where it turns over to its back. Meanwhile the card is hidden here, as if it
+// had been picked up; it shows again as the flying copy lands on it and fades out, so the swap
+// can't be seen, and then it gets the focus back. With reduced motion nothing flies, so the card
+// stays in place.
+// `large`: "closed", "open", or "landing" (the copy is coming down on the card).
+const ProductCard = ({ title, text, image, alt, details, about, gallery, delay, onRequestQuote }) => {
   const ref = useRef(null);
   const inView = useInView(ref, { initial: false, once: true, rootMargin: "0px 0px -10% 0px" });
+  const [large, setLarge] = useState("closed");
+  const moreRef = useRef(null);
+  // Whether the card has been opened yet, so the focus isn't moved when the page loads.
+  const opened = useRef(false);
+  // What to do once it has closed (open the questionnaire).
+  const afterClose = useRef(null);
+  const preloaded = useRef(false);
+
+  const open = () => {
+    opened.current = true;
+    setLarge("open");
+  };
+
+  const getCardRect = useCallback(() => ref.current.getBoundingClientRect(), []);
+  // flushSync: the card shows (or the copy goes) in the very frame the animation asks for.
+  const onLanding = useCallback(() => flushSync(() => setLarge("landing")), []);
+  const onClosed = useCallback((after) => {
+    afterClose.current = after;
+    flushSync(() => setLarge("closed"));
+  }, []);
+
+  const preload = () => {
+    if (preloaded.current) return;
+    preloaded.current = true;
+    preloadGallery(gallery);
+  };
+
+  useEffect(() => {
+    if (!opened.current || large !== "closed") return;
+    moreRef.current?.focus({ preventScroll: true });
+    afterClose.current?.();
+    afterClose.current = null;
+  }, [large]);
 
   return (
     <li
       ref={ref}
       style={{ animationDelay: `${delay}ms` }}
-      className={`flex w-full flex-col overflow-hidden rounded-md bg-[#F9F7F2] sm:w-[calc((100%-1.5rem)/2)] lg:w-[calc((100%-4rem)/3)] ${inView ? "motion-safe:animate-[fade-up_0.8s_ease-out_both]" : "motion-safe:opacity-0"}`}
+      onPointerEnter={preload}
+      onFocus={preload}
+      className={`group flex w-full sm:w-[calc((100%-1.5rem)/2)] lg:w-[calc((100%-4rem)/3)] ${inView ? "motion-safe:animate-[fade-up_0.8s_ease-out_both]" : "motion-safe:opacity-0"}`}
     >
-      <img
-        src={image.src}
-        srcSet={image.srcSet}
-        sizes="(min-width: 1024px) 30vw, (min-width: 640px) 46vw, 100vw"
-        alt={alt}
-        width={1280}
-        height={960}
-        loading="lazy"
-        className="aspect-[4/3] w-full object-cover"
-      />
-      <div className="p-5 lg:p-6">
-        <h3 className="font-fraunces text-[22px] leading-tight xl:text-[24px]">{title}</h3>
-        <p className="mt-2 font-ledger text-[15px] leading-relaxed text-[#26272E]/80">{text}</p>
+      <div
+        className={`relative flex w-full flex-col rounded-md bg-[#F9F7F2] ${large === "open" ? "motion-safe:invisible" : ""}`}
+      >
+        <CardFront title={title} text={text} image={image} alt={alt}>
+          {/* Its clickable area (::after) covers the whole front of the card. */}
+          <button
+            ref={moreRef}
+            type="button"
+            aria-haspopup="dialog"
+            onClick={open}
+            className={`${MORE_LINK_CLASSES} after:absolute after:inset-0 after:rounded-md hover:decoration-[#5E3D25] focus-visible:outline-none focus-visible:after:outline focus-visible:after:outline-2 focus-visible:after:outline-offset-2 focus-visible:after:outline-[#5E3D25] group-hover:decoration-[#5E3D25]`}
+          >
+            Saznajte više
+            <span className="sr-only">, {title}</span>
+            <Icon
+              name="turn"
+              className="h-4 w-4 motion-safe:transition-transform motion-safe:duration-500 motion-safe:group-hover:rotate-[60deg]"
+            />
+          </button>
+        </CardFront>
       </div>
+
+      {large !== "closed" &&
+        createPortal(
+          <ProductSpotlight
+            product={{ title, text, image, alt, details, about, gallery }}
+            getCardRect={getCardRect}
+            onLanding={onLanding}
+            onClosed={onClosed}
+            onRequestQuote={onRequestQuote}
+          />,
+          document.body,
+        )}
     </li>
   );
 };
@@ -39,41 +114,72 @@ ProductCard.propTypes = {
   image: PropTypes.shape({ src: PropTypes.string.isRequired, srcSet: PropTypes.string, thumb: PropTypes.string })
     .isRequired,
   alt: PropTypes.string.isRequired,
+  details: PropTypes.arrayOf(PropTypes.string).isRequired,
+  about: PropTypes.string.isRequired,
+  gallery: PropTypes.arrayOf(PropTypes.shape({ src: PropTypes.string.isRequired, srcSet: PropTypes.string }))
+    .isRequired,
   delay: PropTypes.number.isRequired,
+  onRequestQuote: PropTypes.func.isRequired,
 };
 
 // A grid of equal cards on the hero's lighter green, so the section stands apart from the
 // off-white band above and the photo section below. Phones get one column, tablets two, desktop
 // three. The cards wrap and centre, so a last row that isn't full sits in the middle instead of
-// leaving a gap on the right. The hero's "Pogledajte šta izrađujemo" link and the footer's
+// leaving a gap on the right. The hero's "Pogledajte šta pravimo" link and the footer's
 // product links lead here (#proizvodi).
 // No product is the main one, so every card gets the same size, photo format and about the same
 // length of text. The list (and where the photos come from) is in src/data/products.js, shared
 // with the footer and the quote form.
-const HomepageProducts = () => {
+// Above the cards, the heading and one sentence (draft text), left-aligned and lined up with the
+// cards. On desktop they share the cards' three columns and gap: the heading over the first card,
+// the sentence over the third, their last lines level; on small desktops, where one column is too
+// narrow for it, the sentence spans the second and third. On phones and tablets the sentence
+// follows the heading. A thin line across the full width closes the intro off from the cards, like
+// the lines between the reasons in the left-aligned section above. (It used to be a small centred
+// heading, which looked lost over the wide row of cards and matched the process section's.)
+// Text: #26272E, the sentence at 80% (6.0:1 on #D3D5CA); the line is #26272E at 20%, decorative.
+// The intro fades in and rises once it has scrolled a bit into view, once, like the cards.
+const HomepageProducts = ({ onRequestQuote }) => {
+  const introRef = useRef(null);
+  const introInView = useInView(introRef, { initial: false, once: true, rootMargin: "0px 0px -10% 0px" });
+
   return (
     <section id="proizvodi" aria-labelledby="proizvodi-naslov" className="bg-[#D3D5CA] py-16 text-[#26272E] lg:py-24">
       <div className="page-container">
-        <div className="text-center">
+        <div
+          ref={introRef}
+          className={`grid gap-4 border-b border-[#26272E]/20 pb-7 lg:grid-cols-3 lg:items-end lg:gap-8 lg:pb-10 ${introInView ? "motion-safe:animate-[fade-up_1s_ease-out_both]" : "motion-safe:opacity-0"}`}
+        >
           <h2
             id="proizvodi-naslov"
             className="font-fraunces text-[26px] leading-tight sm:text-[30px] lg:text-[34px] xl:text-[40px]"
           >
-            Šta izrađujemo
+            Šta pravimo
           </h2>
-          <p className="mt-3 font-ledger text-[15px] text-[#26272E]/80 xl:text-base">
-            Nameštaj po meri, za dom i za poslovni prostor.
+          <p className="max-w-[30em] text-balance font-ledger text-[16px] leading-relaxed text-[#26272E]/80 lg:col-span-2 xl:col-span-1 xl:col-start-3 xl:max-w-none xl:text-pretty xl:text-[17px]">
+            Za svaku prostoriju u stanu ili kući, ali i za poslovni prostor. Svaki komad crtamo i pravimo
+            po meri mesta na kom će stajati.
           </p>
         </div>
 
         <ul className="mt-10 flex flex-wrap justify-center gap-6 lg:mt-14 lg:gap-8">
           {products.map((product, index) => (
-            <ProductCard key={product.title} {...product} delay={(index % 3) * 120} />
+            <ProductCard
+              key={product.title}
+              {...product}
+              delay={(index % 3) * 120}
+              onRequestQuote={onRequestQuote}
+            />
           ))}
         </ul>
       </div>
     </section>
   );
+};
+
+HomepageProducts.propTypes = {
+  // Opens the quote questionnaire with the given product ticked.
+  onRequestQuote: PropTypes.func.isRequired,
 };
 
 export default HomepageProducts;
