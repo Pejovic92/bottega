@@ -40,12 +40,13 @@ const errorFields = [
 // panel keeps one height on every step (so the buttons don't jump), and the header with the
 // progress and the footer with the buttons stay put while the step scrolls between them.
 // Closing keeps the answers, so reopening continues where the person left off; after sending,
-// closing starts afresh.
+// closing starts afresh. Opened from a product card's "Zatražite ponudu" (`product`), it adds that
+// product to the ones already ticked and shows the first step, so the choice can be seen.
 // Sending: "Pošalji upit" sends the answers in the background (sendQuote, through Web3Forms) and
 // the visitor stays on the page: the button reads "Šaljemo…" until the answer comes, then the
 // panel shows a thank-you, centred under a check mark. If sending fails, a red line above the
 // buttons says so and offers the email address; the answers stay, so trying again is one click.
-const QuoteDialog = ({ open, onClose }) => {
+const QuoteDialog = ({ open, onClose, product }) => {
   const dialogRef = useRef(null);
   const headingRef = useRef(null);
   const bodyRef = useRef(null);
@@ -83,6 +84,15 @@ const QuoteDialog = ({ open, onClose }) => {
     dialog.addEventListener("close", handleClose);
     return () => dialog.removeEventListener("close", handleClose);
   }, [onClose, sent]);
+
+  // Opened from a product card: tick that product.
+  useEffect(() => {
+    if (!open || !product) return;
+    setAnswers((current) =>
+      current.products.includes(product) ? current : { ...current, products: [...current.products, product] },
+    );
+    setStep(0);
+  }, [open, product]);
 
   // Keep the page behind from scrolling while the dialog is open.
   useEffect(() => {
@@ -269,6 +279,7 @@ const QuoteDialog = ({ open, onClose }) => {
 QuoteDialog.propTypes = {
   open: PropTypes.bool.isRequired,
   onClose: PropTypes.func.isRequired,
+  product: PropTypes.string,
 };
 
 export default QuoteDialog;

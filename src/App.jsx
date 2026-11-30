@@ -18,8 +18,17 @@ import QuoteDialog from "./components/Quote/QuoteDialog";
 const App = () => {
   // The quote questionnaire lives here, once, so any button on the page can open it.
   const [quoteOpen, setQuoteOpen] = useState(false);
+  // The product whose card asked for a quote, ticked when the questionnaire opens.
+  const [quoteProduct, setQuoteProduct] = useState(null);
   const openQuote = useCallback(() => setQuoteOpen(true), []);
-  const closeQuote = useCallback(() => setQuoteOpen(false), []);
+  const openQuoteFor = useCallback((product) => {
+    setQuoteProduct(product);
+    setQuoteOpen(true);
+  }, []);
+  const closeQuote = useCallback(() => {
+    setQuoteOpen(false);
+    setQuoteProduct(null);
+  }, []);
 
   return (
     <div>
@@ -34,7 +43,7 @@ const App = () => {
       </div>
       <HomepageStatement />
       <HomepageWhyCustom />
-      <HomepageProducts />
+      <HomepageProducts onRequestQuote={openQuoteFor} />
       <AboutPageFirstSection />
       <AboutPageSecondSection />
       <AboutPageFourthSection />
@@ -44,7 +53,7 @@ const App = () => {
       <HomepageProcess />
       <HomepageQuote onRequestQuote={openQuote} />
       <Footer />
-      <QuoteDialog open={quoteOpen} onClose={closeQuote} />
+      <QuoteDialog open={quoteOpen} onClose={closeQuote} product={quoteProduct} />
     </div>
   );
 };
