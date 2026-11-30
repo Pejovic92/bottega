@@ -8,8 +8,8 @@ const words = ["Ideja", "Dizajn", "Izrada"];
 // The hero text: a line with the contacts (email, phone, Instagram) gliding across right above
 // the heading (HomepageTicker), the three keywords as the big heading, one sentence, a button and
 // a link. The filled button, "Zakažite merenje", is the one main action and opens the quote
-// questionnaire. "Pogledajte šta izrađujemo" is a plain underlined link with an arrow, leading
-// down to the products section, whose heading is "Šta izrađujemo".
+// questionnaire. "Pogledajte šta pravimo" is a plain underlined link with an arrow, leading
+// down to the products section, whose heading is "Šta pravimo".
 // (A small brown line with "Nameštaj po meri" and the places used to sit on top; the places are
 // still in the footer and the quote questionnaire.)
 // Phones and tablets: centred above the wardrobe, the link under the button on phones. Desktop: on
@@ -79,7 +79,7 @@ const HomepageMain = ({ onRequestQuote }) => {
             href="#proizvodi"
             className="group inline-flex items-center gap-2.5 py-2.5 text-[15px] font-bold text-[#5E3D25] underline decoration-[#5E3D25]/45 decoration-1 underline-offset-[7px] transition-colors hover:decoration-[#5E3D25] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#5E3D25]"
           >
-            Pogledajte šta izrađujemo
+            Pogledajte šta pravimo
             <svg
               aria-hidden="true"
               width="18"

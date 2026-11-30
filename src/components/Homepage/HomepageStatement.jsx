@@ -12,7 +12,7 @@ const rulerPath = [
 // Fraunces, on the warmer paper tone (a shade darker than the navbar and the off-white band below,
 // so the two bands stay apart). Above the sentence sits the ruler from the logo, a nod to furniture
 // made to measure. (A dark band was tried and found too heavy.)
-// The sentence is as big as the section headings (such as "Šta izrađujemo"), so it reads as a
+// The sentence is as big as the section headings (such as "Šta pravimo"), so it reads as a
 // pause rather than a second hero heading; bigger sizes were tried and felt too loud.
 // Phones: three lines. From tablets up: two, broken after "pravimo". "vaš." is in Fraunces italic
 // (index.html loads the italic for just these letters) and the buttons' dark brown.
