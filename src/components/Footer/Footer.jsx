@@ -33,7 +33,7 @@ const Footer = () => {
               <img src={Logo} alt="Bottega Furniture" width={553} height={160} loading="lazy" className="h-10 w-auto lg:h-12" />
             </a>
             <p className="mt-4 max-w-xs font-ledger text-[15px] text-[#26272E]/80">
-              Nameštaj po meri, za dom i za poslovni prostor.
+              Nameštaj po meri, za dom i kancelariju.
             </p>
             <ul className="mt-6 flex flex-col gap-3 font-ledger text-[15px]">
               <li>

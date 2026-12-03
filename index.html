@@ -14,13 +14,14 @@
       rel="stylesheet"
       href="https://fonts.googleapis.com/css2?family=Bree+Serif&family=Fraunces:opsz,wght@9..144,400..600&family=Junge&family=Ledger&family=Neuton:ital,wght@0,200;0,300;0,400;0,700;0,800;1,400&display=swap"
     />
-    <!-- Fraunces italic, only for "vaš." in the band under the hero: the text parameter makes Google
-         send just these letters (a few KB). The band is below the fold, so the stylesheet doesn't
-         hold up the first paint (media="print" until it has loaded). To use the italic for other
-         text, widen or drop the text parameter. -->
+    <!-- Fraunces italic, only for "vaš." in the band under the hero and the stressed words on the
+         backs of the product cards (`emphasis` in src/data/products.js): the text parameter makes
+         Google send just the letters they use and the space (a few KB). Both are below the fold, so
+         the stylesheet doesn't hold up the first paint (media="print" until it has loaded). Words
+         with other letters need them added to the text parameter. -->
     <link
       rel="stylesheet"
-      href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@1,9..144,400&text=va%C5%A1.&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@1,9..144,400&text=%20.adeijklmnoprstvz%C4%91%C5%A1&display=swap"
       media="print"
       onload="this.media='all'"
     />

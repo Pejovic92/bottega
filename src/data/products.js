@@ -32,12 +32,31 @@ const galleryPhoto = (name, alt) => {
 // hallway 6312075, kids' room 7045846, office 33827333 (portrait, cut from its middle).
 // The back of each card in the products section, which opens in the middle of the screen: `about`
 // (a sentence), a `gallery` of three photos (the first one shown big) and `details` (what Bottega
-// makes in that category). Draft text, to be filled in. The gallery photos are Pexels stand-ins
-// too, cut to 4:3 (portrait ones from their middle) and resized to 800 and 1280 px, about 3 MB in
-// all; they load only when a card is pointed at or opened. pexels.com/photo/ kitchens 7060820,
-// 7147286, 4194847; wardrobes 6580395, 6487951, 7166555; living rooms 6636320, 13722886, 6020432;
-// hallways 7031766, 6933762, 6508346; kids' rooms 7167274, 3932930, 7587810; offices 7534175,
-// 31771715, 7534216.
+// offers in that category: a line is either plain text, shown after a dash, or { icon, text }, with
+// an icon from src/components/Icon/Icon.jsx). "Radni prostori" puts a work corner at home first
+// and small offices second; bigger commercial fit-outs (reception desks, shops, surgeries) are
+// left out on purpose, so the card doesn't promise them. `emphasis` (optional) are words in
+// `about` set in the headings' brown Fraunces italic, like "vaš." in the band under the hero;
+// index.html loads that italic only for the letters used, so new words may need them added there.
+// The gallery photos are Pexels stand-ins too, cut to 4:3 (portrait ones from their middle) and
+// resized to 800 and 1280 px, about 3 MB in all; they load only when a card is pointed at or
+// opened. pexels.com/photo/ kitchens 7060820, 6508358, 5033522 (cut close around the drawer,
+// leaving out the cooktop's maker's badge); wardrobes 6580395, 6487951, 7166555; living rooms
+// 6636320, 13722886, 6020432; hallways 7031766, 6933762, 6508346; kids' rooms 7167274, 3932930,
+// 7587810; work spaces 11056534 (portrait, the niche and the desk cut from it), 10099172,
+// 7534175.
+
+// Lines that the backs of several cards share, so they read the same everywhere.
+const boards = { icon: "boards", text: "Oplemenjena iverica i MDF, farban po RAL karti ili oplemenjen" };
+const hardware = { icon: "hardware", text: "Okov od pristupačnog do vrhunskog: GTV, Hettich i Blum" };
+const ledLight = { icon: "light", text: "Ugradna LED rasveta" };
+const measuring = { icon: "measure", text: "Besplatno merenje na licu mesta" };
+const drawing3d = (what) => ({
+  icon: "cube",
+  text: `3D prikaz pre izrade, da unapred vidite kako će ${what} izgledati`,
+});
+const leadTime = { icon: "deadline", text: "Rok izrade oko 20 dana od dogovora" };
+
 export const products = [
   {
     title: "Kuhinje",
@@ -45,23 +64,32 @@ export const products = [
     image: photo(kitchen800, kitchen1280),
     alt: "Kuhinja sa elementima u dekoru drveta i sivozelenim frontovima, sa šankom i barskim stolicama",
     details: [
-      "Donji, gornji i visoki elementi",
-      "Ostrva i šankovi",
-      "Mesto za ugradne aparate i sudoperu",
-      "Iverica ili medijapan, u dekoru po vašem izboru",
+      { icon: "shape", text: "Pravolinijske, u obliku slova L ili U, sa šankom ili sa ostrvom" },
+      { icon: "boards", text: "Oplemenjena ili furnirana iverica i MDF, farban po RAL karti ili oplemenjen" },
+      { icon: "worktop", text: "Radne ploče: standardne od iverice, kompakt, kvarcne ili granitne" },
+      hardware,
+      ledLight,
+      measuring,
+      drawing3d("kuhinja"),
+      {
+        icon: "connect",
+        text: "U cenu su uključeni ugradnja svih uređaja i priključci za vodu, kanalizaciju i struju",
+      },
+      leadTime,
     ],
     about:
-      "Kuhinju crtamo prema vašem prostoru i navikama: koliko kuvate, šta vam treba pri ruci i gde vam treba više radne površine.",
+      "Kuhinju ne osmišljavamo umesto vas, nego sa vama: čujemo šta želite, predložimo šta iz iskustva znamo da radi i zajedno nađemo rešenje.",
+    emphasis: "sa vama",
     gallery: [
       galleryPhoto(
         "kitchen-tall-units",
         "Kuhinja sa visokim elementima u dekoru drveta, ugradnom rernom i belim gornjim elementima",
       ),
       galleryPhoto(
-        "kitchen-island",
-        "Kuhinjsko ostrvo sa ugradnom pločom za kuvanje, a iza njega zid visokih elemenata u dekoru drveta",
+        "kitchen-white",
+        "Bela kuhinja sa radnom pločom i zidnom oblogom u dekoru drveta, crnim ručkama i šankom",
       ),
-      galleryPhoto("kitchen-handle", "Crna ručka na beloj fioci, izbliza"),
+      galleryPhoto("kitchen-drawer", "Otvorena fioka sa drvenim uloškom za pribor za jelo"),
     ],
   },
   {
@@ -70,13 +98,25 @@ export const products = [
     image: photo(wardrobes800, wardrobes1280),
     alt: "Garderober sa otvorenim policama u dekoru drveta, šipkama za vešanje i osvetljenjem",
     details: [
-      "Ugradni plakari od poda do plafona",
-      "Otvoreni garderoberi i garderobne sobe",
-      "Klizna ili krilna vrata",
-      "Police, fioke i šipke po vašem rasporedu",
+      {
+        icon: "hanger",
+        text: "Američki plakari sa kliznim vratima, klasični sa krilnim vratima i walk-in garderoberi",
+      },
+      {
+        icon: "interior",
+        text: "Unutrašnjost po meri: police, fioke, šipke, izvlačni cipelarnici i spuštajuće šipke za vešanje (pantografi)",
+      },
+      { icon: "door", text: "Vrata sa ogledalom, staklom ili u dekoru" },
+      boards,
+      hardware,
+      ledLight,
+      measuring,
+      drawing3d("plakar"),
+      leadTime,
     ],
     about:
-      "Plakar pravimo za zid koji imate, od poda do plafona, a unutrašnjost prema onome što u njemu držite: koliko vešanja, polica i fioka.",
+      "Dobar plakar se ne prepoznaje po vratima, nego po tome koliko lako nađete ono što tražite. Zato unutrašnjost raspoređujemo prema vašim stvarima.",
+    emphasis: "koliko lako nađete",
     gallery: [
       galleryPhoto("wardrobes-walk-in", "Garderobna soba sa sivim elementima, policama u dekoru drveta, fiokama i osvetljenjem"),
       galleryPhoto("wardrobes-bedroom", "Ugradni plakar u dekoru drveta pored kreveta, sa otvorenim policama i zavesom umesto vrata"),
@@ -89,13 +129,24 @@ export const products = [
     image: photo(livingRoom800, livingRoom1280),
     alt: "Dnevna soba sa TV komodom, visećim policama i visokim elementom u bež tonu",
     details: [
-      "TV komode i viseći elementi",
-      "Police, regali i vitrine",
-      "Komode i niski ormarići",
-      "Skriven prostor za uređaje i kablove",
+      { icon: "tv", text: "TV komode" },
+      { icon: "books", text: "Biblioteke, police i vitrine" },
+      { icon: "dresser", text: "Komode i niski ormarići" },
+      { icon: "slats", text: "Zidne obloge i paneli od letvica" },
+      boards,
+      {
+        icon: "glass",
+        text: "Stakleni frontovi u aluminijumskom ramu, sa Stopsol, Parsol ili običnim staklom",
+      },
+      hardware,
+      ledLight,
+      measuring,
+      drawing3d("dnevna soba"),
+      leadTime,
     ],
     about:
-      "Dnevnu sobu opremamo tako da televizor, knjige, uređaji i sitnice imaju svoje mesto, a prostor ostane prozračan.",
+      "Dnevnu sobu ne punimo nameštajem, nego pravimo mesta za ono što vam treba: televizor, knjige i sitnice, a soba ostaje prozračna.",
+    emphasis: "pravimo mesta",
     gallery: [
       galleryPhoto("living-room-tv-wall", "Dnevna soba sa niskom TV komodom i visećim elementom u tamnom dekoru drveta"),
       galleryPhoto("living-room-dark", "Crni TV zid sa osvetljenim policama sa strane"),
@@ -108,13 +159,24 @@ export const products = [
     image: photo(hallway800, hallway1280),
     alt: "Predsoblje sa klupom i fiokama, a iznad nje zidna obloga od letvica sa kukama",
     details: [
-      "Ormari za jakne i obuću",
-      "Cipelarnici i klupe sa fiokama",
-      "Zidne obloge sa kukama i policama",
-      "Rešenja za uske i kratke hodnike",
+      {
+        icon: "hanger",
+        text: "Plakari za jakne i obuću, od poda do plafona, sa kliznim ili krilnim vratima",
+      },
+      { icon: "shoe", text: "Cipelarnici, i plitki, sa preklopnim (kip) vratima, za najuže hodnike" },
+      { icon: "seat", text: "Klupe za obuvanje, sa fiokama ili prostorom za odlaganje ispod" },
+      { icon: "key", text: "Zidne obloge sa kukama i policama, za jakne, torbe i ključeve" },
+      { icon: "fullWidth", text: "Plakar sa kliznim vratima preko cele dužine hodnika" },
+      boards,
+      hardware,
+      ledLight,
+      measuring,
+      drawing3d("predsoblje"),
+      leadTime,
     ],
     about:
-      "Predsoblje je prvo što vidite kad uđete. Pravimo ga tako da primi jakne, obuću i sitnice, i kad je hodnik uzak.",
+      "Predsoblje je prvo što vidite kad uđete i poslednje kad izlazite. Zato ga pravimo tako da jakne, obuća, ključevi i torbe imaju svoje mesto.",
+    emphasis: "prvo što vidite",
     gallery: [
       galleryPhoto("hallway-mirror-wardrobe", "Hodnik sa ugradnim plakarom sa ogledalima na kliznim vratima"),
       galleryPhoto("hallway-bench", "Belo predsoblje sa visećim ormarićem, klupom i visokim plakarom"),
@@ -127,13 +189,31 @@ export const products = [
     image: photo(kidsRoom800, kidsRoom1280),
     alt: "Dečija soba sa krevetom na sprat, policama i belim ormarom",
     details: [
-      "Kreveti, i oni na sprat",
-      "Radni stolovi i police za knjige",
-      "Ormari i komode",
-      "Mesto za igračke, nadohvat deteta",
+      { icon: "bed", text: "Kreveti" },
+      { icon: "desk", text: "Radni stolovi i police za knjige, za učenje i školu" },
+      {
+        icon: "hanger",
+        text: "Ormari i komode, sa šipkama i policama na visini do koje dete može da dohvati",
+      },
+      { icon: "toy", text: "Prostor za igračke: niske police, kutije i fioke, nadohvat deteta" },
+      {
+        icon: "twoKids",
+        text: "Sobe za dvoje dece, sa mestom za dva kreveta, dva stola i duplo više stvari",
+      },
+      {
+        icon: "safety",
+        text: "Zaobljene ivice, prigušivači na vratima i fiokama i nameštaj pričvršćen za zid",
+      },
+      boards,
+      hardware,
+      ledLight,
+      measuring,
+      drawing3d("dečija soba"),
+      leadTime,
     ],
     about:
-      "Dečiju sobu pravimo prema uzrastu i navikama deteta, sa dovoljno mesta za spavanje, učenje i igru.",
+      "Deca brzo rastu, pa sobu planiramo tako da može da raste zajedno sa njima, od prvih igračaka do radnog stola za školu.",
+    emphasis: "raste zajedno sa njima",
     gallery: [
       galleryPhoto("kids-room-shelves", "Dečija soba sa ugradnim osvetljenim policama iznad krevetca"),
       galleryPhoto("kids-room-nursery", "Bela polica sa pletenim kutijama pored krevetca"),
@@ -141,22 +221,29 @@ export const products = [
     ],
   },
   {
-    title: "Poslovni prostori",
-    text: "Radni stolovi, ormari i pultovi po meri za kancelarije, lokale i ordinacije.",
+    title: "Radni prostori",
+    text: "Radni sto, police i ormari po meri, za radnu sobu kod kuće ili manju kancelariju.",
     image: photo(office800, office1280),
     alt: "Kancelarija sa radnim pločama duž zidova i gornjim ormarima u dekoru drveta",
     details: [
-      "Radni stolovi i radna mesta",
-      "Ormari za dokumentaciju",
-      "Recepcijski i prodajni pultovi",
-      "Police i vitrine za lokale",
+      { icon: "desk", text: "Radni stolovi za jednu osobu ili ceo tim" },
+      { icon: "books", text: "Police i biblioteke iznad i oko stola" },
+      { icon: "documents", text: "Ormari i fioke za dokumentaciju, sa bravom" },
+      { icon: "nook", text: "Radni kutak u niši, ispod kosine ili u delu dnevne sobe" },
+      { icon: "office", text: "Opremanje manjih kancelarija: radna mesta i ormari" },
+      boards,
+      hardware,
+      ledLight,
+      measuring,
+      drawing3d("radni prostor"),
+      leadTime,
     ],
-    about:
-      "Kancelarije, lokale i ordinacije opremamo nameštajem koji odgovara poslu koji se u njima obavlja i utisku koji želite da ostavite.",
+    about: "Dobar radni prostor radi za vas: sve je nadohvat ruke, bilo da radite od kuće ili u kancelariji.",
+    emphasis: "radi za vas",
     gallery: [
+      galleryPhoto("home-office-nook", "Radni kutak u niši, sa policama sa obe strane i stolom sa fiokama"),
+      galleryPhoto("home-office-shelves", "Radni sto ispod zidnih polica sa pletenim kutijama"),
       galleryPhoto("office-desks", "Kancelarija sa radnim stolovima u dekoru drveta i belim ormarima"),
-      galleryPhoto("office-reception", "Recepcija sa pultom i zidom obloženim drvetom"),
-      galleryPhoto("office-meeting", "Sala za sastanke sa policama i gornjim ormarima duž zida"),
     ],
   },
 ];
