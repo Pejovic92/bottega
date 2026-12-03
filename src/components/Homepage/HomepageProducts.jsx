@@ -20,14 +20,18 @@ const preloadGallery = (gallery) =>
 // One card: the photo on top, then the name and a sentence (CardFront, with the ruler that draws
 // itself on hover). It fades in and rises once when it scrolls into view, a little after the cards
 // to its left on the same row.
+// Pointed at, it also rises a little (4px) with a soft shadow under it, the first bit of what it does
+// when clicked (it rises further, then flies off), so it reads as something that can be picked up.
+// With reduced motion it only gets the shadow.
 // The whole front is one button ("Saznajte više"): it opens the card in the middle of the screen
 // (ProductSpotlight), where it turns over to its back. Meanwhile the card is hidden here, as if it
 // had been picked up; it shows again as the flying copy lands on it and fades out, so the swap
 // can't be seen, and then it gets the focus back. With reduced motion nothing flies, so the card
 // stays in place.
 // `large`: "closed", "open", or "landing" (the copy is coming down on the card).
-const ProductCard = ({ title, text, image, alt, details, about, gallery, delay, onRequestQuote }) => {
+const ProductCard = ({ title, text, image, alt, details, about, emphasis, gallery, delay, onRequestQuote }) => {
   const ref = useRef(null);
+  const cardRef = useRef(null);
   const inView = useInView(ref, { initial: false, once: true, rootMargin: "0px 0px -10% 0px" });
   const [large, setLarge] = useState("closed");
   const moreRef = useRef(null);
@@ -42,7 +46,10 @@ const ProductCard = ({ title, text, image, alt, details, about, gallery, delay, 
     setLarge("open");
   };
 
-  const getCardRect = useCallback(() => ref.current.getBoundingClientRect(), []);
+  // The card as it is now, raised and with its shadow if it's pointed at, so the copy that flies
+  // off starts from exactly there.
+  const getCardRect = useCallback(() => cardRef.current.getBoundingClientRect(), []);
+  const getCardShadow = useCallback(() => getComputedStyle(cardRef.current).boxShadow, []);
   // flushSync: the card shows (or the copy goes) in the very frame the animation asks for.
   const onLanding = useCallback(() => flushSync(() => setLarge("landing")), []);
   const onClosed = useCallback((after) => {
@@ -72,7 +79,8 @@ const ProductCard = ({ title, text, image, alt, details, about, gallery, delay, 
       className={`group flex w-full sm:w-[calc((100%-1.5rem)/2)] lg:w-[calc((100%-4rem)/3)] ${inView ? "motion-safe:animate-[fade-up_0.8s_ease-out_both]" : "motion-safe:opacity-0"}`}
     >
       <div
-        className={`relative flex w-full flex-col rounded-md bg-[#F9F7F2] ${large === "open" ? "motion-safe:invisible" : ""}`}
+        ref={cardRef}
+        className={`relative flex w-full flex-col rounded-md bg-[#F9F7F2] transition-[transform,box-shadow] duration-300 ease-out group-hover:shadow-[0_16px_36px_-18px_rgba(38,39,46,0.45)] motion-safe:group-hover:-translate-y-1 ${large === "open" ? "motion-safe:invisible" : ""}`}
       >
         <CardFront title={title} text={text} image={image} alt={alt}>
           {/* Its clickable area (::after) covers the whole front of the card. */}
@@ -96,8 +104,9 @@ const ProductCard = ({ title, text, image, alt, details, about, gallery, delay, 
       {large !== "closed" &&
         createPortal(
           <ProductSpotlight
-            product={{ title, text, image, alt, details, about, gallery }}
+            product={{ title, text, image, alt, details, about, emphasis, gallery }}
             getCardRect={getCardRect}
+            getCardShadow={getCardShadow}
             onLanding={onLanding}
             onClosed={onClosed}
             onRequestQuote={onRequestQuote}
@@ -114,8 +123,14 @@ ProductCard.propTypes = {
   image: PropTypes.shape({ src: PropTypes.string.isRequired, srcSet: PropTypes.string, thumb: PropTypes.string })
     .isRequired,
   alt: PropTypes.string.isRequired,
-  details: PropTypes.arrayOf(PropTypes.string).isRequired,
+  details: PropTypes.arrayOf(
+    PropTypes.oneOfType([
+      PropTypes.string,
+      PropTypes.shape({ icon: PropTypes.string.isRequired, text: PropTypes.string.isRequired }),
+    ]),
+  ).isRequired,
   about: PropTypes.string.isRequired,
+  emphasis: PropTypes.string,
   gallery: PropTypes.arrayOf(PropTypes.shape({ src: PropTypes.string.isRequired, srcSet: PropTypes.string }))
     .isRequired,
   delay: PropTypes.number.isRequired,
@@ -157,8 +172,8 @@ const HomepageProducts = ({ onRequestQuote }) => {
             Šta pravimo
           </h2>
           <p className="max-w-[30em] text-balance font-ledger text-[16px] leading-relaxed text-[#26272E]/80 lg:col-span-2 xl:col-span-1 xl:col-start-3 xl:max-w-none xl:text-pretty xl:text-[17px]">
-            Za svaku prostoriju u stanu ili kući, ali i za poslovni prostor. Svaki komad crtamo i pravimo
-            po meri mesta na kom će stajati.
+            Za svaku prostoriju u stanu ili kući, pa i za kancelariju. Svaki komad crtamo i pravimo po
+            meri mesta na kom će stajati.
           </p>
         </div>
 
