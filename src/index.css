@@ -66,6 +66,17 @@
   }
 }
 
+/* The ruler under the photos in "Zašto Bottega?" (MontageSlideshow): the current photo's piece
+   draws itself from left to right while the photo is shown, then the next photo comes. */
+@keyframes ruler-fill {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    clip-path: inset(0);
+  }
+}
+
 /* The contact line above the hero heading (HomepageTicker) travels from just past the left edge
    of its box to just past the right one. Two layers run these together, with the same timing: the
    outer one moves by the box's width (100% of itself), the inner one by the line's own width. */

@@ -22,3 +22,7 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# Raw photos and videos of Bottega's own work, dropped here to be picked from. Only the
+# resized web copies made from them are committed (elsewhere in src/assets).
+src/assets/radovi/
