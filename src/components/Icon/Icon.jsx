@@ -17,7 +17,8 @@ import PropTypes from "prop-types";
 // the length of the hallway), bed = bed, desk = desk, toy = horse-toy, twoKids = friends, safety =
 // shield-check, documents = folders, nook = home-2 (a work corner somewhere in the home), office =
 // building. The "Zašto Bottega?" section uses talk = messages, budget = coins and tool = tool, and
-// cube; its slideshow's button pause = player-pause and play = player-play.
+// cube; its slideshow's button pause = player-pause and play = player-play. The process section's
+// previous and next buttons use arrowLeft = arrow-left and arrowRight = arrow-right.
 const icons = {
   mail: (
     <>
@@ -208,6 +209,8 @@ const icons = {
     <path d="M6 5m0 1a1 1 0 0 1 1 -1h2a1 1 0 0 1 1 1v12a1 1 0 0 1 -1 1h-2a1 1 0 0 1 -1 -1zM14 5m0 1a1 1 0 0 1 1 -1h2a1 1 0 0 1 1 1v12a1 1 0 0 1 -1 1h-2a1 1 0 0 1 -1 -1z" />
   ),
   play: <path d="M7 4v16l13 -8z" />,
+  arrowLeft: <path d="M5 12l14 0M5 12l6 6M5 12l6 -6" />,
+  arrowRight: <path d="M5 12l14 0M13 18l6 -6M13 6l6 6" />,
   deadline: (
     <>
       <path d="M10.5 21h-4.5a2 2 0 0 1 -2 -2v-12a2 2 0 0 1 2 -2h12a2 2 0 0 1 2 2v3" />
