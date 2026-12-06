@@ -16,7 +16,8 @@ import PropTypes from "prop-types";
 // seat = armchair (Tabler has no bench), key = key, fullWidth = arrow-autofit-width (a wardrobe
 // the length of the hallway), bed = bed, desk = desk, toy = horse-toy, twoKids = friends, safety =
 // shield-check, documents = folders, nook = home-2 (a work corner somewhere in the home), office =
-// building.
+// building. The "Zašto Bottega?" section uses talk = messages, budget = coins and tool = tool, and
+// cube; its slideshow's button pause = player-pause and play = player-play.
 const icons = {
   mail: (
     <>
@@ -193,6 +194,20 @@ const icons = {
   office: (
     <path d="M3 21h18M9 8h1M9 12h1M9 16h1M14 8h1M14 12h1M14 16h1M5 21v-16a2 2 0 0 1 2 -2h10a2 2 0 0 1 2 2v16" />
   ),
+  talk: <path d="M21 14l-3 -3h-7a1 1 0 0 1 -1 -1v-6a1 1 0 0 1 1 -1h9a1 1 0 0 1 1 1v10M14 15v2a1 1 0 0 1 -1 1h-7l-3 3v-10a1 1 0 0 1 1 -1h2" />,
+  budget: (
+    <>
+      <path d="M9 14c0 1.657 2.686 3 6 3s6 -1.343 6 -3s-2.686 -3 -6 -3s-6 1.343 -6 3z" />
+      <path d="M9 14v4c0 1.656 2.686 3 6 3s6 -1.344 6 -3v-4" />
+      <path d="M3 6c0 1.072 1.144 2.062 3 2.598s4.144 .536 6 0c1.856 -.536 3 -1.526 3 -2.598c0 -1.072 -1.144 -2.062 -3 -2.598s-4.144 -.536 -6 0c-1.856 .536 -3 1.526 -3 2.598z" />
+      <path d="M3 6v10c0 .888 .772 1.45 2 2M3 11c0 .888 .772 1.45 2 2" />
+    </>
+  ),
+  tool: <path d="M7 10h3v-3l-3.5 -3.5a6 6 0 0 1 8 8l6 6a2 2 0 0 1 -3 3l-6 -6a6 6 0 0 1 -8 -8l3.5 3.5" />,
+  pause: (
+    <path d="M6 5m0 1a1 1 0 0 1 1 -1h2a1 1 0 0 1 1 1v12a1 1 0 0 1 -1 1h-2a1 1 0 0 1 -1 -1zM14 5m0 1a1 1 0 0 1 1 -1h2a1 1 0 0 1 1 1v12a1 1 0 0 1 -1 1h-2a1 1 0 0 1 -1 -1z" />
+  ),
+  play: <path d="M7 4v16l13 -8z" />,
   deadline: (
     <>
       <path d="M10.5 21h-4.5a2 2 0 0 1 -2 -2v-12a2 2 0 0 1 2 -2h12a2 2 0 0 1 2 2v3" />

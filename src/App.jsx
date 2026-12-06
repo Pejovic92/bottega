@@ -4,10 +4,8 @@ import HomepageMain from "./components/Homepage/HomepageMain";
 import HomepageBackgroundVideo from "./components/Homepage/HomepageBackgroundVideo";
 import HomepageStatement from "./components/Homepage/HomepageStatement";
 import HomepageWhyCustom from "./components/Homepage/HomepageWhyCustom";
-import AboutPageFirstSection from "./components/About/AboutPageFirstSection";
-import AboutPageSecondSection from "./components/About/AboutPageSecondSection";
-import AboutPageFourthSection from "./components/About/AboutPageFourthSection";
 import HomepageProducts from "./components/Homepage/HomepageProducts";
+import HomepageWhyBottega from "./components/Homepage/HomepageWhyBottega";
 import HomepageProcess from "./components/Homepage/HomepageProcess";
 import HomepageQuote from "./components/Homepage/HomepageQuote";
 import Footer from "./components/Footer/Footer";
@@ -44,9 +42,7 @@ const App = () => {
       <HomepageStatement />
       <HomepageWhyCustom />
       <HomepageProducts onRequestQuote={openQuoteFor} />
-      <AboutPageFirstSection />
-      <AboutPageSecondSection />
-      <AboutPageFourthSection />
+      <HomepageWhyBottega />
       {/* Hidden for now ("Segmentne izrade").
       <AboutPageThirdSection />
       */}
