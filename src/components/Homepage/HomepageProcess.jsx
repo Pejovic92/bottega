@@ -1,4 +1,6 @@
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import Icon from "../Icon/Icon";
+import { Ruler } from "./ProductCardFront";
 import apartment800 from "../../assets/process/step1-apartment-800.jpg";
 import apartment1400 from "../../assets/process/step1-apartment-1400.jpg";
 import sketch from "../../assets/sketch.jpeg";
@@ -25,7 +27,7 @@ import finished1400 from "../../assets/process/step6-finished-1400.jpg";
 const steps = [
   {
     title: "Izlazak na teren",
-    lead: "Put do vašeg nameštaja počinje ovde.",
+    lead: "Sve počinje razgovorom.",
     text: "Dolazimo kod vas, upoznajemo prostor i precizno ga merimo. Razgovaramo o vašim željama, navikama i budžetu, jer od toga zavisi svaki sledeći korak.",
     image: { src: apartment1400, srcSet: `${apartment800} 800w, ${apartment1400} 1400w` },
     alt: "Prazna kuhinja pre izrade: zidovi sa pločicama, utičnicama i priključcima za vodu",
@@ -67,26 +69,79 @@ const steps = [
   },
 ];
 
-// Numbered tabs with every step's name always in view, and below them the chosen step's text and
-// photo. The tabs follow the usual tab pattern for keyboards and screen readers: arrow keys, Home
-// and End move between steps. On phones the row of tabs scrolls sideways.
+// A swipe this much wider than tall, and at least this long (px), changes the step on phones.
+const SWIPE_MIN = 40;
+
+// The six steps as numbered tabs, every step's name always in view, and under them the chosen
+// step: a large number, its name, a sentence in brown and the text, round previous and next buttons
+// with the next step's name beside them, and its photo.
+// The numbers sit on a ruler, like the one on the product cards and under the "Zašto Bottega?"
+// photos: faint ahead, drawn in brown, its base line twice as thick, up to the chosen step, so it
+// shows how far along the road you are; the steps already passed get a brown ring, and the chosen
+// one's filled circle is nearly a third larger (scaled, so the names under the numbers don't move;
+// the tabs leave it room above and below).
+// Phones: the row of tabs scrolls sideways (each tab as wide, so the ruler can run under them) and
+// keeps the chosen one in the middle; the photo comes first, and a swipe across it goes to the next
+// or previous step. Desktop: the text on the left, its top and its buttons lined up with the photo's
+// top and bottom, and the photo, a little wider, on the right.
+// All six steps' texts and photos are on the page, stacked in one place, and fade into each other;
+// the stack is as tall as the longest text, so the section doesn't change height from step to step.
+// The ones not shown are hidden from screen readers too. With reduced motion they simply swap.
+// The tabs follow the usual tab pattern for keyboards and screen readers: arrow keys, Home and End
+// move between steps.
+// Text: #26272E; the tabs not chosen and the "Sledeće:" line at 70% (5.3:1 on paper, #F5F1EA), the
+// sentence in #5E3D25. The large numbers are decoration (#BDC1AF), hidden from screen readers,
+// which hear "Korak 1 od 6" in the heading instead.
 const HomepageProcess = () => {
   const [active, setActive] = useState(0);
   const tabRefs = useRef([]);
-  const step = steps[active];
+  const listRef = useRef(null);
+  const touch = useRef(null);
+  const last = steps.length - 1;
+
+  const go = (index) => setActive(Math.min(Math.max(index, 0), last));
 
   const select = (index) => {
-    setActive(index);
-    tabRefs.current[index]?.focus();
+    go(index);
+    tabRefs.current[index]?.focus({ preventScroll: true });
   };
 
   const onKeyDown = (event) => {
-    const last = steps.length - 1;
     const next = { ArrowRight: active + 1, ArrowLeft: active - 1, Home: 0, End: last }[event.key];
     if (next === undefined) return;
     event.preventDefault();
     select(Math.min(Math.max(next, 0), last));
   };
+
+  // On phones, bring the chosen tab to the middle of the row, scrolling only the row (never the
+  // page, which scrollIntoView could do when the row is off screen).
+  useEffect(() => {
+    const list = listRef.current;
+    const tab = tabRefs.current[active];
+    if (!list || !tab || list.scrollWidth <= list.clientWidth) return;
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    list.scrollTo({
+      left: tab.offsetLeft - (list.clientWidth - tab.offsetWidth) / 2,
+      behavior: reduced ? "auto" : "smooth",
+    });
+  }, [active]);
+
+  const onTouchStart = (event) => {
+    const { clientX, clientY } = event.touches[0];
+    touch.current = { x: clientX, y: clientY };
+  };
+
+  const onTouchEnd = (event) => {
+    if (!touch.current) return;
+    const { clientX, clientY } = event.changedTouches[0];
+    const dx = clientX - touch.current.x;
+    const dy = clientY - touch.current.y;
+    touch.current = null;
+    if (Math.abs(dx) >= SWIPE_MIN && Math.abs(dx) > Math.abs(dy) * 1.5) go(active + (dx < 0 ? 1 : -1));
+  };
+
+  const fade = (shown) =>
+    `motion-safe:transition-[opacity,visibility] motion-safe:duration-500 ${shown ? "visible opacity-100" : "invisible opacity-0"}`;
 
   return (
     <section className="bg-paper py-16 text-[#26272E] lg:py-24">
@@ -100,17 +155,32 @@ const HomepageProcess = () => {
           </p>
         </div>
 
-        <div className="relative -mx-4 mt-10 sm:-mx-8 lg:mx-0 lg:mt-14">
-          {/* The thin line that links the numbers on desktop. */}
-          <span aria-hidden="true" className="absolute left-[8.33%] right-[8.33%] top-5 hidden border-t border-[#BDC1AF] lg:block" />
+        <div className="-mx-4 mt-10 sm:-mx-8 lg:mx-0 lg:mt-14">
           <div
+            ref={listRef}
             role="tablist"
             aria-label="Koraci od merenja do montaže"
             onKeyDown={onKeyDown}
-            className="relative flex snap-x gap-2 overflow-x-auto px-4 pb-2 sm:px-8 lg:grid lg:grid-cols-6 lg:overflow-visible lg:px-0"
+            className="relative flex snap-x gap-2 overflow-x-auto px-4 pb-2 pt-1 [scrollbar-width:none] sm:px-8 lg:grid lg:grid-cols-6 lg:gap-0 lg:overflow-visible lg:px-0"
           >
+            {/* The ruler, from the first number's centre to the last one's: 136px tabs 8px apart on
+                phones (16 or 32px of padding before the first), a sixth of the row each on desktop. */}
+            <span
+              aria-hidden="true"
+              className="pointer-events-none absolute left-[84px] top-7 w-[720px] sm:left-[100px] lg:left-[8.333%] lg:right-[8.333%] lg:w-auto"
+            >
+              <Ruler className="opacity-25" />
+              <span
+                style={{ clipPath: `inset(0 ${100 - (active / last) * 100}% 0 0)` }}
+                className="absolute inset-x-0 top-0 block motion-safe:transition-[clip-path] motion-safe:duration-700 motion-safe:ease-out"
+              >
+                <Ruler thick className="" />
+              </span>
+            </span>
+
             {steps.map(({ title }, index) => {
               const selected = index === active;
+              const passed = index < active;
               return (
                 <button
                   key={title}
@@ -120,15 +190,21 @@ const HomepageProcess = () => {
                   aria-selected={selected}
                   aria-controls="process-panel"
                   tabIndex={selected ? 0 : -1}
-                  onClick={() => setActive(index)}
-                  className={`group flex min-w-[124px] shrink-0 snap-start flex-col items-center gap-2 rounded-md px-1 py-1 text-center transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#5E3D25]/50 lg:min-w-0 ${selected ? "text-[#26272E]" : "text-[#26272E]/60 hover:text-[#26272E]"}`}
+                  onClick={() => go(index)}
+                  className={`group relative flex w-[136px] shrink-0 snap-center flex-col items-center gap-3 rounded-md px-1 py-1 text-center transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#5E3D25]/50 lg:w-auto ${selected ? "text-[#26272E]" : "text-[#26272E]/70 hover:text-[#26272E]"}`}
                 >
                   <span
-                    className={`flex h-10 w-10 items-center justify-center rounded-full border font-fraunces text-[16px] transition-colors ${selected ? "border-[#5E3D25] bg-[#5E3D25] text-white" : "border-[#BDC1AF] bg-paper group-hover:border-[#5E3D25]"}`}
+                    className={`flex h-10 w-10 items-center justify-center rounded-full border font-fraunces text-[16px] transition-colors motion-safe:transition-[color,background-color,border-color,transform] motion-safe:duration-300 ${
+                      selected
+                        ? "scale-[1.3] border-[#5E3D25] bg-[#5E3D25] text-white"
+                        : passed
+                          ? "border-[#5E3D25] bg-paper text-[#5E3D25]"
+                          : "border-[#BDC1AF] bg-paper group-hover:border-[#5E3D25]"
+                    }`}
                   >
                     {index + 1}
                   </span>
-                  <span className="font-ledger text-[14px] leading-snug xl:text-[15px]">{title}</span>
+                  <span className="text-balance font-ledger text-[14px] leading-snug xl:text-[15px]">{title}</span>
                 </button>
               );
             })}
@@ -136,49 +212,84 @@ const HomepageProcess = () => {
         </div>
 
         <div
-          key={active}
           role="tabpanel"
           id="process-panel"
           aria-labelledby={`process-tab-${active}`}
-          className="mt-10 grid items-center gap-8 motion-safe:animate-[fade-up_0.5s_ease-out] lg:mt-14 lg:grid-cols-2 lg:gap-16"
+          className="mt-8 grid gap-8 lg:mt-14 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-16"
         >
-          <div className="text-center lg:text-left">
-            <p className="font-ledger text-[13px] uppercase tracking-[0.15em] text-[#5E3D25]">
-              Korak {active + 1} od {steps.length}
-            </p>
-            <h3 className="mt-3 font-fraunces text-[24px] leading-tight sm:text-[28px] xl:text-[32px]">{step.title}</h3>
-            <p className="mt-2 font-ledger text-base text-[#5E3D25] xl:text-lg">{step.lead}</p>
-            <p className="mx-auto mt-4 max-w-md font-ledger text-[15px] leading-relaxed text-[#26272E]/80 lg:mx-0 xl:text-base">
-              {step.text}
-            </p>
-            <div className="mt-8 flex justify-center gap-6 font-ledger text-[15px] lg:justify-start">
-              <button
-                onClick={() => setActive(active - 1)}
-                disabled={active === 0}
-                className="text-[#5E3D25] underline-offset-4 hover:underline disabled:hidden"
-              >
-                ← Prethodni korak
-              </button>
-              <button
-                onClick={() => setActive(active + 1)}
-                disabled={active === steps.length - 1}
-                className="text-[#5E3D25] underline-offset-4 hover:underline disabled:hidden"
-              >
-                Sledeći korak →
-              </button>
-            </div>
+          <div
+            onTouchStart={onTouchStart}
+            onTouchEnd={onTouchEnd}
+            className="relative aspect-[4/3] touch-pan-y overflow-hidden rounded-md lg:order-2"
+          >
+            {steps.map((item, index) => (
+              <img
+                key={item.title}
+                src={item.image.src}
+                srcSet={item.image.srcSet}
+                sizes="(min-width: 1024px) 55vw, 100vw"
+                alt={item.alt}
+                aria-hidden={index === active ? undefined : "true"}
+                loading="lazy"
+                style={item.image.position ? { objectPosition: item.image.position } : undefined}
+                className={`absolute inset-0 h-full w-full object-cover ${fade(index === active)}`}
+              />
+            ))}
           </div>
 
-          <div className="relative aspect-[4/3] overflow-hidden rounded-md">
-            <img
-              src={step.image.src}
-              srcSet={step.image.srcSet}
-              sizes="(min-width: 1024px) 45vw, 100vw"
-              alt={step.alt}
-              loading="lazy"
-              style={step.image.position ? { objectPosition: step.image.position } : undefined}
-              className="absolute inset-0 h-full w-full object-cover"
-            />
+          <div className="flex flex-col lg:order-1 lg:py-1">
+            <div className="grid">
+              {steps.map((item, index) => (
+                <div
+                  key={item.title}
+                  aria-hidden={index === active ? undefined : "true"}
+                  className={`[grid-area:1/1] ${fade(index === active)}`}
+                >
+                  <p
+                    aria-hidden="true"
+                    className="font-fraunces text-[56px] leading-none text-[#BDC1AF] lg:text-[88px] xl:text-[104px]"
+                  >
+                    {String(index + 1).padStart(2, "0")}
+                  </p>
+                  <h3 className="mt-3 font-fraunces text-[24px] leading-tight sm:text-[28px] lg:mt-5 xl:text-[32px]">
+                    <span className="sr-only">
+                      Korak {index + 1} od {steps.length}:{" "}
+                    </span>
+                    {item.title}
+                  </h3>
+                  <p className="mt-2 font-ledger text-base text-[#5E3D25] xl:text-lg">{item.lead}</p>
+                  <p className="mt-4 max-w-md text-pretty font-ledger text-[15px] leading-relaxed text-[#26272E]/80 xl:text-base">
+                    {item.text}
+                  </p>
+                </div>
+              ))}
+            </div>
+
+            <div className="mt-8 flex items-center gap-3 lg:mt-auto lg:pt-8">
+              <button
+                type="button"
+                onClick={() => go(active - 1)}
+                disabled={active === 0}
+                aria-label="Prethodni korak"
+                className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-[#5E3D25]/40 text-[#5E3D25] transition-colors hover:bg-[#5E3D25]/10 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#5E3D25] disabled:pointer-events-none disabled:opacity-30"
+              >
+                <Icon name="arrowLeft" className="h-5 w-5" />
+              </button>
+              <button
+                type="button"
+                onClick={() => go(active + 1)}
+                disabled={active === last}
+                aria-label="Sledeći korak"
+                className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[#5E3D25] text-white transition-colors hover:bg-[#4A3020] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#5E3D25] disabled:pointer-events-none disabled:opacity-30"
+              >
+                <Icon name="arrowRight" className="h-5 w-5" />
+              </button>
+              {active < last && (
+                <p className="ml-2 font-ledger text-[14px] leading-snug text-[#26272E]/70 xl:text-[15px]">
+                  Sledeće: <span className="text-[#26272E]">{steps[active + 1].title}</span>
+                </p>
+              )}
+            </div>
           </div>
         </div>
       </div>

@@ -13,11 +13,15 @@ const rulerStyle = {
   backgroundRepeat: "no-repeat",
 };
 
-export const Ruler = ({ className }) => (
-  <span aria-hidden="true" style={rulerStyle} className={`block h-[9px] ${className}`} />
+// `thick` draws the base line 2px instead of 1px (the ticks stay as they are): the stretch of the
+// process section's ruler already travelled.
+const thickRulerStyle = { ...rulerStyle, backgroundSize: "100% 2px, 100% 9px, 100% 5px" };
+
+export const Ruler = ({ className, thick = false }) => (
+  <span aria-hidden="true" style={thick ? thickRulerStyle : rulerStyle} className={`block h-[9px] ${className}`} />
 );
 
-Ruler.propTypes = { className: PropTypes.string.isRequired };
+Ruler.propTypes = { className: PropTypes.string.isRequired, thick: PropTypes.bool };
 
 // The look of the "Saznajte više" line at the bottom of the front: the real button on the card,
 // and its copy on the card that flies to the middle of the screen.
