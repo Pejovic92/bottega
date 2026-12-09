@@ -1,20 +1,19 @@
-import { useCallback, useState } from "react";
-import Navbar from "./components/Navbar/Navbar";
-import HomepageMain from "./components/Homepage/HomepageMain";
-import HomepageBackgroundVideo from "./components/Homepage/HomepageBackgroundVideo";
-import HomepageStatement from "./components/Homepage/HomepageStatement";
-import HomepageWhyCustom from "./components/Homepage/HomepageWhyCustom";
-import HomepageProducts from "./components/Homepage/HomepageProducts";
-import HomepageWhyBottega from "./components/Homepage/HomepageWhyBottega";
-import HomepageProcess from "./components/Homepage/HomepageProcess";
-import HomepageQuote from "./components/Homepage/HomepageQuote";
+import { useCallback, useMemo, useState } from "react";
+import { Outlet, ScrollRestoration } from "react-router";
 import Footer from "./components/Footer/Footer";
 import QuoteDialog from "./components/Quote/QuoteDialog";
-// Hidden for now ("Segmentne izrade").
-// import AboutPageThirdSection from "./components/About/AboutPageThirdSection";
+
+// What every page shares: the page itself (the home page or the gallery, from the router in
+// main.jsx), the footer and the quote questionnaire.
+// ScrollRestoration: a new page starts at its top (or at the #section in its address), and going
+// back returns to where the visitor was. It remembers places by each history entry's key, but the
+// first page opened in a tab and every plain #section link (not the router's) all share the key
+// "default", so those are told apart by their address instead; otherwise opening /radovi could
+// put it where the home page was left, or a #proizvodi link could jump somewhere else.
+const scrollKey = (location) => (location.key === "default" ? location.pathname + location.hash : location.key);
 
 const App = () => {
-  // The quote questionnaire lives here, once, so any button on the page can open it.
+  // The quote questionnaire lives here, once, so any button on any page can open it.
   const [quoteOpen, setQuoteOpen] = useState(false);
   // The product whose card asked for a quote, ticked when the questionnaire opens.
   const [quoteProduct, setQuoteProduct] = useState(null);
@@ -27,27 +26,12 @@ const App = () => {
     setQuoteOpen(false);
     setQuoteProduct(null);
   }, []);
+  const pageContext = useMemo(() => ({ openQuote, openQuoteFor }), [openQuote, openQuoteFor]);
 
   return (
     <div>
-      {/* Text is darker than headlinesColor to keep 4.5:1 contrast on the hero's green.
-          On desktop the hero is at most 60% as tall as the window is wide: the 3D wardrobe grows
-          with the hero's height, so on tall, narrow windows it would be cut off on the right. It is
-          also clipped sideways, because the wardrobe's box sticks out past the right edge. */}
-      <div className="relative isolate flex min-h-[85svh] flex-col overflow-x-clip text-[#26272E] lg:min-h-[min(85svh,60vw)]">
-        <Navbar />
-        <HomepageMain onRequestQuote={openQuote} />
-        <HomepageBackgroundVideo />
-      </div>
-      <HomepageStatement />
-      <HomepageWhyCustom />
-      <HomepageProducts onRequestQuote={openQuoteFor} />
-      <HomepageWhyBottega />
-      {/* Hidden for now ("Segmentne izrade").
-      <AboutPageThirdSection />
-      */}
-      <HomepageProcess />
-      <HomepageQuote onRequestQuote={openQuote} />
+      <ScrollRestoration getKey={scrollKey} />
+      <Outlet context={pageContext} />
       <Footer />
       <QuoteDialog open={quoteOpen} onClose={closeQuote} product={quoteProduct} />
     </div>

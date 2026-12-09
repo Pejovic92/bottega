@@ -1,4 +1,5 @@
 import PropTypes from "prop-types";
+import { Link } from "react-router";
 import Logo from "../../assets/bottega-logo-header.png";
 import { contact, locations } from "../../data/contact";
 import { products } from "../../data/products";
@@ -20,8 +21,9 @@ const linkClass = "transition-colors hover:text-[#5E3D25] hover:underline underl
 // It sits on the navbar's off-white band, so the page starts and ends on the same colour, and it
 // stands apart from the green quote band above. Phones: the logo and contacts on top, the two link
 // columns side by side below; desktop: three columns.
-// The contact block carries id="kontakt", for a "Kontakt" link in the navbar. The gallery link
-// (#galerija) has no target yet.
+// The contact block carries id="kontakt", for a "Kontakt" link in the navbar. The logo and the
+// product links lead to the home page (the products to its #proizvodi), so they work from the
+// gallery page too; "Galerija" leads to the gallery (/radovi).
 // Text: #26272E at 80% is 7.4:1 on #F9F7F2, the brown titles 9.0:1, the copyright line (75%) 6.3:1.
 const Footer = () => {
   return (
@@ -29,9 +31,9 @@ const Footer = () => {
       <div className="page-container py-12 lg:py-16">
         <div className="grid grid-cols-2 gap-x-8 gap-y-10 lg:grid-cols-[2fr_1fr_1fr] lg:gap-x-16">
           <div id="kontakt" className="col-span-2 lg:col-span-1">
-            <a href="#" className="inline-block">
+            <Link to="/" className="inline-block">
               <img src={Logo} alt="Bottega Furniture" width={553} height={160} loading="lazy" className="h-10 w-auto lg:h-12" />
-            </a>
+            </Link>
             <p className="mt-4 max-w-xs font-ledger text-[15px] text-[#26272E]/80">
               Nameštaj po meri, za dom i kancelariju.
             </p>
@@ -69,9 +71,9 @@ const Footer = () => {
               {/* No product pages yet, so each one leads to the products section. */}
               {products.map(({ title }) => (
                 <li key={title}>
-                  <a href="#proizvodi" className={linkClass}>
+                  <Link to="/#proizvodi" className={linkClass}>
                     {title}
-                  </a>
+                  </Link>
                 </li>
               ))}
             </ul>
@@ -82,9 +84,9 @@ const Footer = () => {
               <ColumnTitle>Radovi</ColumnTitle>
               <ul className="mt-4 font-ledger text-[15px] text-[#26272E]/80">
                 <li>
-                  <a href="#galerija" className={linkClass}>
+                  <Link to="/radovi" className={linkClass}>
                     Galerija
-                  </a>
+                  </Link>
                 </li>
               </ul>
             </nav>

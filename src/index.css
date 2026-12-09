@@ -50,11 +50,24 @@
 }
 
 /* Slides in from the left: the hero heading's words (the delays are set in HomepageMain), and the
-   reasons in HomepageWhyCustom, which come from closer (they set --slide-from) */
+   reasons in HomepageWhyCustom and the project cards in HomepageWorks, which come from closer
+   (they set --slide-from) */
 @keyframes slide-in-left {
   from {
     opacity: 0;
     transform: translateX(var(--slide-from, -10rem));
+  }
+}
+
+/* The covers in "Naši radovi" (ProjectCard's `door`): a panel over the photo, with a dark edge
+   like a sliding door's profile, slides away to the right and uncovers it. It goes 1.5rem past
+   the edge, so the edge's shadow leaves the photo too. */
+@keyframes door-slide {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(calc(100% + 1.5rem));
   }
 }
 
