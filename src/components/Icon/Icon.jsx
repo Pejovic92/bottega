@@ -18,7 +18,10 @@ import PropTypes from "prop-types";
 // shield-check, documents = folders, nook = home-2 (a work corner somewhere in the home), office =
 // building. The "Zašto Bottega?" section uses talk = messages, budget = coins and tool = tool, and
 // cube; its slideshow's button pause = player-pause and play = player-play. The process section's
-// previous and next buttons use arrowLeft = arrow-left and arrowRight = arrow-right.
+// previous and next buttons use arrowLeft = arrow-left and arrowRight = arrow-right, and so does
+// the gallery's project view; the gallery's project covers carry photo = photo (how many photos a
+// project has) and video = video (it has a video too), and its videos play and pause with play and
+// pause.
 const icons = {
   mail: (
     <>
@@ -211,6 +214,12 @@ const icons = {
   play: <path d="M7 4v16l13 -8z" />,
   arrowLeft: <path d="M5 12l14 0M5 12l6 6M5 12l6 -6" />,
   arrowRight: <path d="M5 12l14 0M13 18l6 -6M13 6l6 6" />,
+  video: (
+    <path d="M15 10l4.553 -2.276a1 1 0 0 1 1.447 .894v6.764a1 1 0 0 1 -1.447 .894l-4.553 -2.276v-4zM3 8a2 2 0 0 1 2 -2h8a2 2 0 0 1 2 2v8a2 2 0 0 1 -2 2h-8a2 2 0 0 1 -2 -2z" />
+  ),
+  photo: (
+    <path d="M15 8h.01M3 6a3 3 0 0 1 3 -3h12a3 3 0 0 1 3 3v12a3 3 0 0 1 -3 3h-12a3 3 0 0 1 -3 -3v-12zM3 16l5 -5c.928 -.893 2.072 -.893 3 0l5 5M14 14l1 -1c.928 -.893 2.072 -.893 3 0l3 3" />
+  ),
   deadline: (
     <>
       <path d="M10.5 21h-4.5a2 2 0 0 1 -2 -2v-12a2 2 0 0 1 2 -2h12a2 2 0 0 1 2 2v3" />
