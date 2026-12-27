@@ -1,6 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
 import { useLocation, useNavigate, useOutletContext, useParams } from "react-router";
-import Navbar from "../Navbar/Navbar";
 import HomepageQuote from "../Homepage/HomepageQuote";
 import ProjectCard from "./ProjectCard";
 import ProjectLightbox from "./ProjectLightbox";
@@ -18,12 +17,13 @@ const categories = products
 // project's photos open over the page (ProjectLightbox) at /radovi/<slug>, so each project has its
 // own address that can be sent to someone; closing it goes back to where the visitor was (the
 // gallery, or the home page's "Naši radovi" if it was opened from there).
-// Top: the navbar, the heading and a sentence. Then a row of buttons to show one kind of furniture
-// only ("Sve" and the product titles that have projects, each with its count); the chosen one is
-// filled brown (white on #5E3D25, 9.7:1). On phones the row scrolls sideways instead of wrapping.
-// Then the cards: two side by side on phones (the covers are portrait, so two still read well),
-// three on laptops, four from 1280px. After them, the green quote band of the home page, since a
-// visitor who has looked through the work is the one most likely to ask for a quote.
+// Top (under the site's header, from App): the heading and a sentence. Then a row of buttons to
+// show one kind of furniture only ("Sve" and the product titles that have projects, each with its
+// count); the chosen one is filled brown (white on #5E3D25, 9.7:1). On phones the row scrolls
+// sideways instead of wrapping. Then the cards: two side by side on phones (the covers are
+// portrait, so two still read well), three on laptops, four from 1280px. After them, the green
+// quote band of the home page, since a visitor who has looked through the work is the one most
+// likely to ask for a quote.
 // On a warm paper background (#F5F1EA), so the navbar's paler band and its shadow stand out;
 // text #26272E, the sentence at 80% (7.1:1).
 // The cards fade in and rise, one shortly after another, when the page opens and each time the
@@ -70,7 +70,6 @@ const GalleryPage = () => {
 
   return (
     <>
-      <Navbar />
       <main className="bg-paper font-ledger text-[#26272E]">
         <div className="page-container pb-16 pt-12 lg:pb-24 lg:pt-20">
           <h1 className="font-fraunces text-[34px] leading-tight sm:text-[40px] lg:text-[48px] xl:text-[56px]">
