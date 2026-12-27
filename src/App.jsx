@@ -1,10 +1,12 @@
 import { useCallback, useMemo, useState } from "react";
 import { Outlet, ScrollRestoration } from "react-router";
+import Navbar from "./components/Navbar/Navbar";
 import Footer from "./components/Footer/Footer";
 import QuoteDialog from "./components/Quote/QuoteDialog";
 
-// What every page shares: the page itself (the home page or the gallery, from the router in
-// main.jsx), the footer and the quote questionnaire.
+// What every page shares: the header (it sticks to the top of the window, so it sits here, beside
+// the page rather than inside it), the page itself (the home page or the gallery, from the router
+// in main.jsx), the footer and the quote questionnaire.
 // ScrollRestoration: a new page starts at its top (or at the #section in its address), and going
 // back returns to where the visitor was. It remembers places by each history entry's key, but the
 // first page opened in a tab and every plain #section link (not the router's) all share the key
@@ -31,6 +33,7 @@ const App = () => {
   return (
     <div>
       <ScrollRestoration getKey={scrollKey} />
+      <Navbar onRequestQuote={openQuote} />
       <Outlet context={pageContext} />
       <Footer />
       <QuoteDialog open={quoteOpen} onClose={closeQuote} product={quoteProduct} />

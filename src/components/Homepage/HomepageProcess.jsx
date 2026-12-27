@@ -144,10 +144,10 @@ const HomepageProcess = () => {
     `motion-safe:transition-[opacity,visibility] motion-safe:duration-500 ${shown ? "visible opacity-100" : "invisible opacity-0"}`;
 
   return (
-    <section className="bg-paper py-16 text-[#26272E] lg:py-24">
+    <section id="kako-radimo" aria-labelledby="kako-radimo-naslov" className="bg-paper py-16 text-[#26272E] lg:py-24">
       <div className="page-container">
         <div className="text-center">
-          <h2 className="font-fraunces text-[26px] leading-tight sm:text-[30px] lg:text-[34px] xl:text-[40px]">
+          <h2 id="kako-radimo-naslov" className="font-fraunces text-[26px] leading-tight sm:text-[30px] lg:text-[34px] xl:text-[40px]">
             Put do vašeg nameštaja
           </h2>
           <p className="mt-3 font-ledger text-[15px] text-[#26272E]/75 xl:text-base">

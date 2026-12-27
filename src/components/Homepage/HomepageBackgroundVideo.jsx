@@ -26,14 +26,14 @@ KeepPosterOnError.propTypes = { children: PropTypes.node };
 // The wardrobe is a 3D model on a transparent background; until it loads, a still of its
 // first frame stands in. The still is rendered wider than the box on any screen, so object-cover
 // only crops its empty sides and the wardrobe sits exactly where the model will appear.
-// Phones: below the heading. Desktop: right 60% of the hero, starting below the navbar. Its height
-// follows the hero's minimum height (see App), not the hero itself: when the text makes the hero
+// Phones: below the heading. Desktop: right 60% of the hero, from its top. Its height follows the
+// hero's minimum height (see Homepage), not the hero itself: when the text makes the hero
 // taller on short windows, the wardrobe would otherwise grow and move left into the text.
 // The box is also pushed 10% past the right edge (the hero clips it), which moves the wardrobe away
 // from the text on narrower desktops.
 // The model is licensed CC BY 4.0, which requires crediting its author: the credit is in the footer.
 const boxClasses =
-  "relative h-[45svh] w-full lg:absolute lg:right-0 lg:top-20 lg:-z-10 lg:h-[calc(min(85svh,60vw)_-_5rem)] lg:w-3/5 lg:translate-x-[10%]";
+  "relative h-[45svh] w-full lg:absolute lg:right-0 lg:top-0 lg:-z-10 lg:h-[calc(min(85svh,60vw)_-_5rem)] lg:w-3/5 lg:translate-x-[10%]";
 
 // Setting up the 3D model keeps the browser busy for a moment, which would freeze the hero text's
 // entrance animation (see HomepageMain; it ends after about 1.9 s). So the model starts loading
