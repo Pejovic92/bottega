@@ -4,9 +4,10 @@ import PropTypes from "prop-types";
 // contact details and the hero's contact line use the first three; "turn" (an arrow going round
 // clockwise) is on the product cards that turn over, mirrored for turning back; "close" (an X)
 // closes the product card that opens in the middle of the screen.
-// The rest mark the list on the back of a product card (`details` in src/data/products.js). They
-// are from Tabler Icons (tabler.io/icons, outline set, v3.31; MIT License, Copyright (c) 2020-2024
-// Paweł Kuna), copied as they are, drawn here at our 1.5 stroke instead of their 2:
+// The rest mark the lists on the back of a product card (`offer` and `materials` in
+// src/data/products.js). They are from Tabler Icons (tabler.io/icons, outline set, v3.31; MIT
+// License, Copyright (c) 2020-2024 Paweł Kuna), copied as they are, drawn here at our 1.5 stroke
+// instead of their 2:
 // shape = layout-board (the plan of a kitchen), boards = stack-2 (layers of board), worktop =
 // layout-navbar (a unit with a worktop on it), hardware = nut, light = bulb, measure =
 // ruler-measure, cube = cube (the 3D drawing), connect = plug-connected, deadline = calendar-clock,

@@ -4,7 +4,7 @@ import PropTypes from "prop-types";
 import useInView from "../../hooks/useInView";
 import { products } from "../../data/products";
 import Icon from "../Icon/Icon";
-import { CardFront, MORE_LINK_CLASSES } from "./ProductCardFront";
+import { CardFront, MORE_LINK_CLASSES, Ruler } from "./ProductCardFront";
 import ProductSpotlight, { BIG_PHOTO_SIZES, SMALL_PHOTO_SIZES } from "./ProductSpotlight";
 
 // Starts loading the photos on a card's back as soon as the card is pointed at or focused, so
@@ -20,16 +20,29 @@ const preloadGallery = (gallery) =>
 // One card: the photo on top, then the name and a sentence (CardFront, with the ruler that draws
 // itself on hover). It fades in and rises once when it scrolls into view, a little after the cards
 // to its left on the same row.
-// Pointed at, it also rises a little (4px) with a soft shadow under it, the first bit of what it does
-// when clicked (it rises further, then flies off), so it reads as something that can be picked up.
-// With reduced motion it only gets the shadow.
+// At rest it has a faint shadow, just enough to lift it off the green. Pointed at, it also rises a
+// little (4px) with a deeper, softer shadow under it, the first bit of what it does when clicked
+// (it rises further, then flies off), so it reads as something that can be picked up. With reduced
+// motion it only gets the shadow.
 // The whole front is one button ("Saznajte više"): it opens the card in the middle of the screen
 // (ProductSpotlight), where it turns over to its back. Meanwhile the card is hidden here, as if it
 // had been picked up; it shows again as the flying copy lands on it and fades out, so the swap
 // can't be seen, and then it gets the focus back. With reduced motion nothing flies, so the card
 // stays in place.
 // `large`: "closed", "open", or "landing" (the copy is coming down on the card).
-const ProductCard = ({ title, text, image, alt, details, about, emphasis, gallery, delay, onRequestQuote }) => {
+const ProductCard = ({
+  title,
+  text,
+  image,
+  alt,
+  offer,
+  materials,
+  about,
+  emphasis,
+  gallery,
+  delay,
+  onRequestQuote,
+}) => {
   const ref = useRef(null);
   const cardRef = useRef(null);
   const inView = useInView(ref, { initial: false, once: true, rootMargin: "0px 0px -10% 0px" });
@@ -80,7 +93,7 @@ const ProductCard = ({ title, text, image, alt, details, about, emphasis, galler
     >
       <div
         ref={cardRef}
-        className={`relative flex w-full flex-col rounded-md bg-[#F9F7F2] transition-[transform,box-shadow] duration-300 ease-out group-hover:shadow-[0_16px_36px_-18px_rgba(38,39,46,0.45)] motion-safe:group-hover:-translate-y-1 ${large === "open" ? "motion-safe:invisible" : ""}`}
+        className={`relative flex w-full flex-col rounded-md bg-[#F9F7F2] shadow-[0_1px_3px_rgba(38,39,46,0.08)] transition-[transform,box-shadow] duration-300 ease-out group-hover:shadow-[0_16px_36px_-18px_rgba(38,39,46,0.45)] motion-safe:group-hover:-translate-y-1 ${large === "open" ? "motion-safe:invisible" : ""}`}
       >
         <CardFront title={title} text={text} image={image} alt={alt}>
           {/* Its clickable area (::after) covers the whole front of the card. */}
@@ -104,7 +117,7 @@ const ProductCard = ({ title, text, image, alt, details, about, emphasis, galler
       {large !== "closed" &&
         createPortal(
           <ProductSpotlight
-            product={{ title, text, image, alt, details, about, emphasis, gallery }}
+            product={{ title, text, image, alt, offer, materials, about, emphasis, gallery }}
             getCardRect={getCardRect}
             getCardShadow={getCardShadow}
             onLanding={onLanding}
@@ -117,18 +130,17 @@ const ProductCard = ({ title, text, image, alt, details, about, emphasis, galler
   );
 };
 
+// A line of the lists on the card's back (the shape ProductSpotlight checks).
+const DETAIL = PropTypes.shape({ icon: PropTypes.string.isRequired, text: PropTypes.string.isRequired });
+
 ProductCard.propTypes = {
   title: PropTypes.string.isRequired,
   text: PropTypes.string.isRequired,
   image: PropTypes.shape({ src: PropTypes.string.isRequired, srcSet: PropTypes.string, thumb: PropTypes.string })
     .isRequired,
   alt: PropTypes.string.isRequired,
-  details: PropTypes.arrayOf(
-    PropTypes.oneOfType([
-      PropTypes.string,
-      PropTypes.shape({ icon: PropTypes.string.isRequired, text: PropTypes.string.isRequired }),
-    ]),
-  ).isRequired,
+  offer: PropTypes.arrayOf(DETAIL).isRequired,
+  materials: PropTypes.arrayOf(DETAIL).isRequired,
   about: PropTypes.string.isRequired,
   emphasis: PropTypes.string,
   gallery: PropTypes.arrayOf(PropTypes.shape({ src: PropTypes.string.isRequired, srcSet: PropTypes.string }))
@@ -146,14 +158,17 @@ ProductCard.propTypes = {
 // length of text. The list (and where the photos come from) is in src/data/products.js, shared
 // with the footer and the quote form.
 // Above the cards, the heading and one sentence (draft text), left-aligned and lined up with the
-// cards. On desktop they share the cards' three columns and gap: the heading over the first card,
-// the sentence over the third, their last lines level; on small desktops, where one column is too
-// narrow for it, the sentence spans the second and third. On phones and tablets the sentence
-// follows the heading. A thin line across the full width closes the intro off from the cards, like
-// the lines between the reasons in the left-aligned section above. (It used to be a small centred
+// cards. Over the heading, "Proizvodi" in small brown letter-spaced capitals, like the header's
+// link that leads here. On desktop they share the cards' three columns and gap: the heading over
+// the first card, the sentence over the third, their last lines level; on small desktops, where
+// one column is too narrow for it, the sentence spans the second and third. On phones and tablets
+// the sentence follows the heading. A ruler across the full width (the one on the cards and in the
+// process section, faint) closes the intro off from the cards. (It used to be a small centred
 // heading, which looked lost over the wide row of cards and matched the process section's.)
-// Text: #26272E, the sentence at 80% (6.0:1 on #D3D5CA); the line is #26272E at 20%, decorative.
-// The intro fades in and rises once it has scrolled a bit into view, once, like the cards.
+// Text: #26272E, the sentence at 80% (6.0:1 on #D3D5CA), the brown line 6.5:1; the ruler is
+// decorative.
+// The intro and its ruler fade in and rise once it has scrolled a bit into view, once, like the
+// cards.
 const HomepageProducts = ({ onRequestQuote }) => {
   const introRef = useRef(null);
   const introInView = useInView(introRef, { initial: false, once: true, rootMargin: "0px 0px -10% 0px" });
@@ -163,18 +178,24 @@ const HomepageProducts = ({ onRequestQuote }) => {
       <div className="page-container">
         <div
           ref={introRef}
-          className={`grid gap-4 border-b border-[#26272E]/20 pb-7 lg:grid-cols-3 lg:items-end lg:gap-8 lg:pb-10 ${introInView ? "motion-safe:animate-[fade-up_1s_ease-out_both]" : "motion-safe:opacity-0"}`}
+          className={introInView ? "motion-safe:animate-[fade-up_1s_ease-out_both]" : "motion-safe:opacity-0"}
         >
-          <h2
-            id="proizvodi-naslov"
-            className="font-fraunces text-[26px] leading-tight sm:text-[30px] lg:text-[34px] xl:text-[40px]"
-          >
-            Šta pravimo
-          </h2>
-          <p className="max-w-[30em] text-balance font-ledger text-[16px] leading-relaxed text-[#26272E]/80 lg:col-span-2 xl:col-span-1 xl:col-start-3 xl:max-w-none xl:text-pretty xl:text-[17px]">
-            Za svaku prostoriju u stanu ili kući, pa i za kancelariju. Svaki komad crtamo i pravimo po
-            meri mesta na kom će stajati.
-          </p>
+          <div className="grid gap-4 lg:grid-cols-3 lg:items-end lg:gap-8">
+            <div>
+              <p className="font-ledger text-[13px] uppercase tracking-[0.15em] text-[#5E3D25]">Proizvodi</p>
+              <h2
+                id="proizvodi-naslov"
+                className="mt-3 font-fraunces text-[26px] leading-tight sm:text-[30px] lg:text-[34px] xl:text-[40px]"
+              >
+                Šta pravimo
+              </h2>
+            </div>
+            <p className="max-w-[30em] text-balance font-ledger text-[16px] leading-relaxed text-[#26272E]/80 lg:col-span-2 xl:col-span-1 xl:col-start-3 xl:max-w-none xl:text-pretty xl:text-[17px]">
+              Za svaku prostoriju u stanu ili kući, pa i za kancelariju. Svaki komad crtamo i pravimo
+              po meri mesta na kom će stajati.
+            </p>
+          </div>
+          <Ruler className="mt-7 opacity-40 lg:mt-10" />
         </div>
 
         <ul className="mt-10 flex flex-wrap justify-center gap-6 lg:mt-14 lg:gap-8">

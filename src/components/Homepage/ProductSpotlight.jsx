@@ -2,6 +2,7 @@ import { useEffect, useId, useLayoutEffect, useRef, useState } from "react";
 import { flushSync } from "react-dom";
 import PropTypes from "prop-types";
 import Icon from "../Icon/Icon";
+import { everyProject } from "../../data/products";
 import { CardFront, MORE_LINK_CLASSES, Ruler } from "./ProductCardFront";
 
 // The photos' `sizes` in the mosaic on the back: the big one is about two thirds of the opened card
@@ -60,21 +61,39 @@ const overCard = (box, card, lifted = false) => {
 };
 const IN_THE_MIDDLE = `translate(0px, 0px) scale(1) perspective(${PERSPECTIVE}px) rotateY(180deg)`;
 
+// The small labels over the two lists on the back.
+const LABEL_CLASSES = "font-ledger text-[12px] uppercase tracking-[0.15em] text-[#5E3D25]";
+
+// A line of the lists on the back: an icon from src/components/Icon/Icon.jsx and its text.
+const DETAIL = PropTypes.shape({ icon: PropTypes.string.isRequired, text: PropTypes.string.isRequired });
+
 const reducedMotion = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 // A product card, opened: when clicked, it rises from the grid and flies to the middle of the
 // screen while it turns over and grows, over the page dimmed and blurred behind it. Its back has a
-// short description, a mosaic of three photos, the list and the buttons. The list's lines can have
-// an icon each (brown line icons); plain ones get a dash. A few words of the description can be
-// stressed (`emphasis`): brown Fraunces italic, like "vaš." under the hero (8.6:1 on the paper
-// tone).
-// Phones and tablets: the back is the card, grown, with everything in one column and the list in
-// two where the card is wide enough (560px). Desktop: the back is wider than the card and lies on
-// its side, the photos on the left (the big one above the two small ones) and the text on the right,
-// the buttons at the bottom; it shows up as the card turns, so the change of shape can't be seen.
+// short description, a mosaic of three photos, a strip with what comes with every product, two
+// lists and the buttons.
+// The strip (free measuring, the 3D drawing, the lead time: `everyProject` in src/data/products.js)
+// is the same on every card, so it stands apart from the lists: three cells side by side on the
+// section's lighter green (#D3D5CA), each with a brown icon, a short title (Fraunces) and a note,
+// split by thin lines. Text on the green 10:1, the notes (75%) 5.2:1, the icons 6.5:1.
+// The lists are in two groups, each under a small letter-spaced brown label (h3, 8.6:1), the way
+// the section's "Proizvodi" sits over its heading: "Izrađujemo", what this product is (`offer`),
+// at the list's full size; then, past a thin line, "Materijal i okov" (`materials`: boards,
+// hardware, lighting), mostly the same on every card, so it is a size smaller and lighter (75%,
+// 6.1:1) and doesn't read as news on each card. Every line has a brown line icon.
+// A few words of the description can be stressed (`emphasis`): brown Fraunces italic, like "vaš."
+// under the hero (8.6:1 on the paper tone).
+// Phones and tablets: the back is the card, grown, with everything in one column (the strip right
+// under the photos) and the list in two where the card is wide enough (560px). Desktop: the back is
+// wider than the card and lies on its side, the photos on the left (the big one above the two small
+// ones) with the strip under them, like a fourth tile, and the text on the right, the buttons at the
+// bottom; it shows up as the card turns, so the change of shape can't be seen.
 // On screens no taller than a common laptop's (820px) the small photos are a little flatter (16:10),
 // the spacing a little tighter and the text a size smaller (the list 14px, the description 15px),
-// so even the longest list fits, buttons included, without scrolling inside.
+// so even the longest list fits, buttons included, without scrolling inside. Tablets (sm to lg,
+// one column, the lists in two) get the flatter small photos and the tighter spacing too, whatever
+// their height, so the longest back still fits a 768×1024 screen.
 // Where it can't (a long list on a phone), the back scrolls and the buttons stay on its bottom edge.
 // It is a native modal <dialog>, like the quote questionnaire: the focus stays inside it, the page
 // behind can't be scrolled or used, and it closes with Esc, the X, "Nazad" or a click on the blurred
@@ -85,7 +104,8 @@ const reducedMotion = () => window.matchMedia("(prefers-reduced-motion: reduce)"
 // meanwhile); its back is laid out at the full size.
 // On the way back, just before it lands, the card in the grid shows again underneath (onLanding) and
 // the copy fades out over it, so the swap can't be seen even if the card looks a little different
-// by then (the copy keeps the ruler and the brown name of the moment it was clicked).
+// by then (the copy keeps the ruler, the brown name and the slightly grown photo of the moment it
+// was clicked).
 // The page behind keeps its scrollbar's room while it can't be scrolled (scrollbar-gutter in
 // index.css), so nothing shifts when the card opens or closes.
 // Phones: the card is already as wide as the screen, so it moves to the middle without growing, and
@@ -93,7 +113,7 @@ const reducedMotion = () => window.matchMedia("(prefers-reduced-motion: reduce)"
 // if the screen is short). With reduced motion the back just fades in, in the middle.
 // Only the back (and its X) takes clicks; a click anywhere else is on the blurred page.
 const ProductSpotlight = ({ product, getCardRect, getCardShadow, onLanding, onClosed, onRequestQuote }) => {
-  const { title, about, emphasis, details, gallery } = product;
+  const { title, about, emphasis, offer, materials, gallery } = product;
   // The description, with the words in `emphasis` (if any) cut out to be stressed.
   const at = emphasis ? about.indexOf(emphasis) : -1;
   const dialogRef = useRef(null);
@@ -258,8 +278,8 @@ const ProductSpotlight = ({ product, getCardRect, getCardShadow, onLanding, onCl
   }, [getCardRect]);
 
   const { box, card } = geometry;
-  // On phones and tablets, the list goes in two columns only where the opened card is wide enough.
-  const twoColumns = box.width >= 560;
+  // On phones and tablets, the lists go in two columns only where the opened card is wide enough.
+  const columns = box.width >= 560 ? "grid-cols-2 lg:grid-cols-1" : "";
 
   return (
     <dialog
@@ -341,55 +361,82 @@ const ProductSpotlight = ({ product, getCardRect, getCardShadow, onLanding, onCl
               </>
             )}
           </p>
-          {/* Phones and tablets: the first photo big on the left, the other two stacked on the right.
-              The small ones set the rows' height (4:3); the big one fills the space they leave, from
-              a wrapper of its own, so it doesn't stretch the rows. Desktop: the big one (4:3) above
-              the two small ones, in the left column. */}
-          <div className="mt-5 grid grid-cols-3 gap-2 lg:col-start-1 lg:row-span-5 lg:row-start-1 lg:mt-0 lg:grid-cols-2 lg:self-start [@media(max-height:820px)]:mt-4 [@media(max-height:820px)]:lg:mt-0">
-            {gallery.map((photo, index) => {
-              const img = (
-                <img
-                  src={photo.src}
-                  srcSet={photo.srcSet}
-                  sizes={index === 0 ? BIG_PHOTO_SIZES : SMALL_PHOTO_SIZES}
-                  alt={photo.alt}
-                  width={1280}
-                  height={960}
-                  className={`w-full rounded-sm object-cover ${index === 0 ? "absolute inset-0 h-full" : "aspect-[4/3] [@media(max-height:820px)]:aspect-[16/10]"}`}
-                />
-              );
-              return index === 0 ? (
-                <div key={photo.src} className="relative col-span-2 row-span-2 lg:row-span-1 lg:aspect-[4/3]">
-                  {img}
-                </div>
-              ) : (
-                <div key={photo.src}>{img}</div>
-              );
-            })}
+          {/* The photos and the strip under them. On phones and tablets this wrapper doesn't count
+              (display: contents), so they are items of the back's column like the rest; on desktop
+              it is the left column. */}
+          <div className="contents lg:col-start-1 lg:row-span-5 lg:row-start-1 lg:block lg:self-start">
+            {/* Phones and tablets: the first photo big on the left, the other two stacked on the right.
+                The small ones set the rows' height (4:3); the big one fills the space they leave, from
+                a wrapper of its own, so it doesn't stretch the rows. Desktop: the big one (4:3) above
+                the two small ones, in the left column. */}
+            <div className="mt-5 grid grid-cols-3 gap-2 sm:max-lg:mt-4 lg:mt-0 lg:grid-cols-2 [@media(max-height:820px)]:mt-4 [@media(max-height:820px)]:lg:mt-0">
+              {gallery.map((photo, index) => {
+                const img = (
+                  <img
+                    src={photo.src}
+                    srcSet={photo.srcSet}
+                    sizes={index === 0 ? BIG_PHOTO_SIZES : SMALL_PHOTO_SIZES}
+                    alt={photo.alt}
+                    width={1280}
+                    height={960}
+                    className={`w-full rounded-sm object-cover ${index === 0 ? "absolute inset-0 h-full" : "aspect-[4/3] sm:max-lg:aspect-[16/10] [@media(max-height:820px)]:aspect-[16/10]"}`}
+                  />
+                );
+                return index === 0 ? (
+                  <div key={photo.src} className="relative col-span-2 row-span-2 lg:row-span-1 lg:aspect-[4/3]">
+                    {img}
+                  </div>
+                ) : (
+                  <div key={photo.src}>{img}</div>
+                );
+              })}
+            </div>
+            {/* On desktop as wide as the mosaic and as far below it as its photos are apart. */}
+            <ul className="mt-4 grid shrink-0 grid-cols-3 rounded-sm bg-[#D3D5CA] py-3 lg:mt-2 [@media(max-height:820px)]:py-2.5">
+              {everyProject.map(({ icon, title, note }) => (
+                <li
+                  key={title}
+                  className="flex flex-col items-center border-l border-[#26272E]/15 px-2 text-center first:border-l-0"
+                >
+                  <Icon name={icon} className="h-6 w-6 text-[#5E3D25]" />{" "}
+                  <span className="mt-1.5 font-fraunces text-[15px] leading-tight sm:text-[16px]">{title}</span>{" "}
+                  <span className="mt-0.5 font-ledger text-[13px] leading-snug text-[#26272E]/75">{note}</span>
+                </li>
+              ))}
+            </ul>
           </div>
-          <ul
-            className={`mt-5 grid gap-x-6 gap-y-2.5 font-ledger text-[15px] leading-snug text-[#26272E]/80 lg:col-start-2 lg:row-start-4 [@media(max-height:820px)]:mt-4 [@media(max-height:820px)]:gap-y-1.5 [@media(max-height:820px)]:text-[14px] ${twoColumns ? "grid-cols-2 lg:grid-cols-1" : ""}`}
-          >
-            {details.map((detail) => {
-              const { icon, text } = typeof detail === "string" ? { text: detail } : detail;
-              return (
+          <div className="mt-5 sm:max-lg:mt-4 lg:col-start-2 lg:row-start-4 [@media(max-height:820px)]:mt-4">
+            <h3 className={LABEL_CLASSES}>Izrađujemo</h3>
+            <ul
+              className={`mt-2.5 grid gap-x-6 gap-y-2.5 font-ledger text-[15px] sm:max-lg:gap-y-2 leading-snug text-[#26272E]/80 [@media(max-height:820px)]:mt-2 [@media(max-height:820px)]:gap-y-1.5 [@media(max-height:820px)]:text-[14px] ${columns}`}
+            >
+              {offer.map(({ icon, text }) => (
                 <li key={text} className="flex gap-3">
-                  {icon ? (
-                    <Icon name={icon} className="h-5 w-5 text-[#5E3D25]" />
-                  ) : (
-                    <span aria-hidden="true" className="mt-[0.6em] h-px w-3 shrink-0 bg-[#5E3D25]" />
-                  )}
+                  <Icon name={icon} className="h-5 w-5 text-[#5E3D25]" />
                   {text}
                 </li>
-              );
-            })}
-          </ul>
+              ))}
+            </ul>
+            <div className="mt-4 border-t border-[#26272E]/15 pt-3.5 sm:max-lg:mt-3 sm:max-lg:pt-3 [@media(max-height:820px)]:mt-3 [@media(max-height:820px)]:pt-3">
+              <h3 className={LABEL_CLASSES}>Materijal i okov</h3>
+              <ul
+                className={`mt-2.5 grid gap-x-6 gap-y-1.5 font-ledger text-[14px] leading-snug text-[#26272E]/75 [@media(max-height:820px)]:mt-2 [@media(max-height:820px)]:gap-y-1 ${columns}`}
+              >
+                {materials.map(({ icon, text }) => (
+                  <li key={text} className="flex gap-2.5">
+                    <Icon name={icon} className="h-[18px] w-[18px] text-[#5E3D25]" />
+                    {text}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </div>
           {/* Where the back scrolls (phones), the buttons stay at its bottom edge, over the list. */}
-          <div className="sticky -bottom-5 -mx-5 -mb-5 mt-auto flex flex-wrap items-center justify-between gap-x-6 gap-y-3 bg-paper px-5 pb-5 pt-6 sm:-bottom-8 sm:-mx-8 sm:-mb-8 sm:px-8 sm:pb-8 lg:static lg:col-start-2 lg:row-start-5 lg:m-0 lg:self-end lg:bg-transparent lg:p-0 lg:pt-6 [@media(max-height:820px)]:pt-5">
+          <div className="sticky -bottom-5 -mx-5 -mb-5 mt-auto flex flex-wrap items-center justify-between gap-x-6 gap-y-3 bg-paper px-5 pb-5 pt-6 sm:max-lg:pt-5 sm:-bottom-8 sm:-mx-8 sm:-mb-8 sm:px-8 sm:pb-8 lg:static lg:col-start-2 lg:row-start-5 lg:m-0 lg:self-end lg:bg-transparent lg:p-0 lg:pt-6 [@media(max-height:820px)]:pt-5">
             <button
               type="button"
               onClick={() => close(() => onRequestQuote(title))}
-              className="inline-flex h-12 items-center justify-center rounded-full bg-[#5E3D25] px-6 text-[15px] font-bold text-white transition-colors hover:bg-[#4A2F1C] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#5E3D25]"
+              className="inline-flex h-12 items-center justify-center rounded-full bg-[#5E3D25] px-6 font-ledger text-[15px] font-bold text-white transition-colors hover:bg-[#4A2F1C] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#5E3D25]"
             >
               Zatražite ponudu
             </button>
@@ -416,12 +463,8 @@ ProductSpotlight.propTypes = {
     alt: PropTypes.string.isRequired,
     about: PropTypes.string.isRequired,
     emphasis: PropTypes.string,
-    details: PropTypes.arrayOf(
-      PropTypes.oneOfType([
-        PropTypes.string,
-        PropTypes.shape({ icon: PropTypes.string.isRequired, text: PropTypes.string.isRequired }),
-      ]),
-    ).isRequired,
+    offer: PropTypes.arrayOf(DETAIL).isRequired,
+    materials: PropTypes.arrayOf(DETAIL).isRequired,
     gallery: PropTypes.arrayOf(
       PropTypes.shape({ src: PropTypes.string.isRequired, srcSet: PropTypes.string, alt: PropTypes.string.isRequired }),
     ).isRequired,
