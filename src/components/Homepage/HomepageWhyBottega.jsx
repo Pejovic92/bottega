@@ -67,7 +67,7 @@ const promises = [
   {
     icon: "budget",
     title: "Za svaki budžet",
-    text: "Materijale i okov, od pristupačnih do vrhunskih, biramo prema budžetu i otvoreno kažemo gde se ušteda isplati, a gde ne.",
+    text: "Materijale i okov birate vi, prema budžetu. Sve što nudimo je provereno, a mi otvoreno kažemo gde se ušteda isplati, a gde ne.",
   },
   {
     icon: "cube",

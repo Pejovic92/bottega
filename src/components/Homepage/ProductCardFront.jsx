@@ -24,27 +24,32 @@ export const Ruler = ({ className, thick = false }) => (
 Ruler.propTypes = { className: PropTypes.string.isRequired, thick: PropTypes.bool };
 
 // The look of the "Saznajte više" line at the bottom of the front: the real button on the card,
-// and its copy on the card that flies to the middle of the screen.
+// and its copy on the card that flies to the middle of the screen. It sits on the card's bottom
+// edge (mt-auto), so the lines of a row stay level when one card's sentence is a line longer.
 export const MORE_LINK_CLASSES =
-  "mt-4 inline-flex items-center gap-2 font-ledger text-[15px] font-bold text-[#5E3D25] underline decoration-[#5E3D25]/45 decoration-1 underline-offset-[6px] transition-colors";
+  "mt-auto inline-flex items-center gap-2 font-ledger text-[15px] font-bold text-[#5E3D25] underline decoration-[#5E3D25]/45 decoration-1 underline-offset-[6px] transition-colors";
 
 // The front of a product card, inside a flex column on the card's off-white: the photo, the ruler
 // along its bottom edge, the name, the sentence and `children` (the "Saznajte više" line). On hover
 // of the card (the `group`) the ruler draws itself from left to right, as if the piece were being
-// measured, and the name turns brown (9.3:1 on #F9F7F2). `lifted` shows them that way for good: the
-// copy of the card that flies to the middle of the screen (ProductSpotlight) has just been clicked.
+// measured, the name turns brown (9.3:1 on #F9F7F2) and the photo slowly grows a little (4%) within
+// its frame; with reduced motion the photo stays as it is. `lifted` shows them that way for good:
+// the copy of the card that flies to the middle of the screen (ProductSpotlight) has just been
+// clicked.
 export const CardFront = ({ title, text, image, alt, lifted = false, children }) => (
   <>
-    <img
-      src={image.src}
-      srcSet={image.srcSet}
-      sizes="(min-width: 1024px) 30vw, (min-width: 640px) 46vw, 100vw"
-      alt={alt}
-      width={1280}
-      height={960}
-      loading={lifted ? "eager" : "lazy"}
-      className="aspect-[4/3] w-full rounded-t-md object-cover"
-    />
+    <div className="overflow-hidden rounded-t-md">
+      <img
+        src={image.src}
+        srcSet={image.srcSet}
+        sizes="(min-width: 1024px) 30vw, (min-width: 640px) 46vw, 100vw"
+        alt={alt}
+        width={1280}
+        height={960}
+        loading={lifted ? "eager" : "lazy"}
+        className={`aspect-[4/3] w-full object-cover ${lifted ? "scale-[1.04]" : "motion-safe:transition-transform motion-safe:duration-700 motion-safe:ease-out motion-safe:group-hover:scale-[1.04]"}`}
+      />
+    </div>
     <div className="relative">
       <Ruler
         className={`absolute left-5 right-5 top-0 lg:left-6 lg:right-6 ${lifted ? "" : "[clip-path:inset(0_100%_0_0)] group-hover:[clip-path:inset(0)] motion-safe:transition-[clip-path] motion-safe:duration-700 motion-safe:ease-out"}`}
@@ -56,7 +61,7 @@ export const CardFront = ({ title, text, image, alt, lifted = false, children })
       >
         {title}
       </h3>
-      <p className="mt-2 font-ledger text-[15px] leading-relaxed text-[#26272E]/80">{text}</p>
+      <p className="mb-4 mt-2 font-ledger text-[15px] leading-relaxed text-[#26272E]/80">{text}</p>
       {children}
     </div>
   </>
